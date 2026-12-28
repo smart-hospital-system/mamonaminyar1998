@@ -71,25 +71,29 @@ export function listPatients(f: { q?: string; limit?: number; sort?: string } = 
   return { items: rows, total: Number(total?.c ?? 0) };
 }
 
-export function getPatient(id: string) {
-  return hGet<Patient>("SELECT * FROM hms_patients WHERE id = ?", [id]);
+export function getPatient(id: string, role: HmsRole) {
+  const can = (section: HmsPatientChartSection) => canViewHmsPatientChartSection(role, section);
+  const columns = [
+    "id", "mrn", "name", "gender", "dob", "created_at",
+    can("contact") ? "phone" : "NULL AS phone",
+    can("contact") ? "email" : "NULL AS email",
+    can("contact") ? "address" : "NULL AS address",
+    can("bloodGroup") ? "blood_group" : "NULL AS blood_group",
+    can("allergies") ? "allergies" : "NULL AS allergies",
+    can("chronic") ? "chronic" : "NULL AS chronic",
+    can("contact") ? "emergency_contact" : "NULL AS emergency_contact",
+    can("insurance") ? "insurance" : "NULL AS insurance",
+    can("notes") ? "notes" : "NULL AS notes",
+  ];
+  return hGet<Patient>(
+    `SELECT ${columns.join(", ")} FROM hms_patients WHERE id = ?`,
+    [id]
+  );
 }
 
 export function patientChart(id: string, role: HmsRole) {
-  const rawPatient = getPatient(id);
   const can = (section: HmsPatientChartSection) => canViewHmsPatientChartSection(role, section);
-  const patient = rawPatient ? {
-    ...rawPatient,
-    phone: can("contact") ? rawPatient.phone : null,
-    email: can("contact") ? rawPatient.email : null,
-    address: can("contact") ? rawPatient.address : null,
-    emergency_contact: can("contact") ? rawPatient.emergency_contact : null,
-    blood_group: can("bloodGroup") ? rawPatient.blood_group : null,
-    allergies: can("allergies") ? rawPatient.allergies : null,
-    chronic: can("chronic") ? rawPatient.chronic : null,
-    insurance: can("insurance") ? rawPatient.insurance : null,
-    notes: can("notes") ? rawPatient.notes : null,
-  } : null;
+  const patient = getPatient(id, role);
 
   return {
     patient,
