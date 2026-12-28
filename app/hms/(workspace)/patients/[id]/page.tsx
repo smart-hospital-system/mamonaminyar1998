@@ -84,7 +84,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {canView("bloodGroup") && <Tag tone="brand">{p.blood_group ?? tr("blood group n/a", "گروه خون نامعلوم")}</Tag>}
-              {canView("allergies") && (p.allergies ? <Tag tone="bad">{tr("allergy", "حساسیت")}: {p.allergies}</Tag> : <Tag tone="good">{tr("no known allergy", "حساسیت شناخته‌شده ندارد")}</Tag>)}
+              {canView("allergies") && (p.allergies === "None" ? <Tag tone="good">{tr("no known allergy", "حساسیت شناخته‌شده ندارد")}</Tag> : p.allergies ? <Tag tone="bad">{tr("allergy", "حساسیت")}: {p.allergies}</Tag> : <Tag tone="neutral">{tr("allergy status not recorded", "وضعیت حساسیت ثبت نشده")}</Tag>)}
               {canView("chronic") && p.chronic && <Tag tone="warn">{tr("chronic", "مزمن")}: {p.chronic}</Tag>}
               {canView("insurance") && p.insurance && <Tag tone="neutral">{p.insurance}</Tag>}
             </div>
