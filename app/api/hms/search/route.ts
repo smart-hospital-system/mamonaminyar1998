@@ -1,5 +1,5 @@
 import { json, qp, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { canAccessHmsApiResource, requireHmsApi } from "@/lib/hms/auth";
 import { hAll, hmsReady } from "@/lib/hms/db";
 
 /**
@@ -51,6 +51,7 @@ export const GET = route(async (req) => {
     }))
   );
 
+if (canAccessHmsApiResource(user.role, "prescriptions")) {
   /* -------------------------------------------------------- prescriptions */
   const rxs = hAll<never>(
     `SELECT r.id, r.rx_no, r.status, p.name AS patient, r.diagnosis
@@ -71,6 +72,10 @@ export const GET = route(async (req) => {
     }))
   );
 
+
+  }
+
+  if (canAccessHmsApiResource(user.role, "invoices")) {
   /* -------------------------------------------------------------- invoices */
   const invoices = hAll<never>(
     `SELECT i.id, i.invoice_no, i.status, i.total, p.name AS patient
@@ -91,6 +96,10 @@ export const GET = route(async (req) => {
     }))
   );
 
+
+  }
+
+  if (canAccessHmsApiResource(user.role, "medicines")) {
   /* ------------------------------------------------------------- medicines */
   const meds = hAll<never>(
     `SELECT id, name, strength, form, stock, category FROM hms_medicines
@@ -110,27 +119,31 @@ export const GET = route(async (req) => {
     }))
   );
 
-  /* ----------------------------------------------------------- lab & imaging */
+
+  }
+
+    /* ----------------------------------------------------------- lab & imaging */
+  const diagnosticHits: Hit[] = [];
+  if (canAccessHmsApiResource(user.role, "lab")) {
   const labs = hAll<{ id: string; test_name: string; status: string; panel: string }>(
     `SELECT id, test_name, status, panel FROM hms_lab_orders
       WHERE id LIKE ? OR test_name LIKE ? ORDER BY created_at DESC LIMIT 3`,
     [like, like]
   );
+    diagnosticHits.push(...labs.map((l) => ({ id: l.id, title: l.test_name, subtitle: `Laboratory${l.panel ? ` · ${l.panel}` : ""}`, meta: l.status, kind: "lab", href: "/hms/lab" })));
+  }
+  if (canAccessHmsApiResource(user.role, "imaging")) {
   const imaging = hAll<{ id: string; modality: string; body_part: string; status: string }>(
     `SELECT id, modality, body_part, status FROM hms_imaging_orders
       WHERE id LIKE ? OR body_part LIKE ? ORDER BY created_at DESC LIMIT 3`,
     [like, like]
   );
-  push(
-    "orders",
-    [
-      ...labs.map((l) => ({ id: l.id, title: l.test_name, subtitle: `Laboratory${l.panel ? ` · ${l.panel}` : ""}`, meta: l.status, kind: "lab", href: "/hms/lab" })),
-      ...imaging.map((i) => ({ id: i.id, title: `${i.modality} · ${i.body_part}`, subtitle: "Radiology", meta: i.status, kind: "imaging", href: "/hms/radiology" })),
-    ]
-  );
+    diagnosticHits.push(...imaging.map((i) => ({ id: i.id, title: `${i.modality} · ${i.body_part}`, subtitle: "Radiology", meta: i.status, kind: "imaging", href: "/hms/radiology" })));
+  }
+  push("orders", diagnosticHits);
 
   /* ----------------------------------------------------------------- staff */
-  if (["admin", "doctor"].includes(user.role)) {
+  if (user.role === "admin") {
     const staff = hAll<never>(
       `SELECT id, name, email, role, title FROM hms_users WHERE name LIKE ? OR email LIKE ? OR title LIKE ? LIMIT 3`,
       [like, like, like]
