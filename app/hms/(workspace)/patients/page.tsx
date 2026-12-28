@@ -11,11 +11,11 @@ import { PatientsTable } from "./table";
 export const dynamic = "force-dynamic";
 
 export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; open?: string }> }) {
-  await requireHmsPage();
+  const user = await requireHmsPage();
   await hmsReady();
   const lang = await getLang();
   const sp = await searchParams;
-  const { items, total } = listPatients({ q: sp.q, sort: sp.sort, limit: 400 });
+  const { items, total } = listPatients({ q: sp.q, sort: sp.sort, limit: 400 }, user.role);
 
   return (
     <Panel>
