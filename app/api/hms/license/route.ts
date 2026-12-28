@@ -1,10 +1,10 @@
 import { body, json, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { getSection, hAudit, hGet, hRun, saveSettings } from "@/lib/hms/db";
 import { activate, generateSerial, licenseState, listSerials, validateSerial, type SerialPlan } from "@/lib/hms/license";
 
 export const GET = route(async () => {
-  await requireHmsApi();
+  await requireHmsResourceApi("license");
   return json({ state: licenseState(), serials: listSerials() });
 });
 
