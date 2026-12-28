@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { canViewHmsPatientChartSection, HMS_PATIENT_CHART_ROLES } from "../../lib/hms/rbac";
 import {
   HMS_API_RESOURCE_ROLES,
   canAccessHmsAiAction,
@@ -93,4 +94,30 @@ test("AI endpoint actions follow clinical, pharmacy, laboratory and analytics ro
   assert.equal(canAccessHmsAiAction("doctor", "insights"), true);
   assert.equal(canAccessHmsAiAction("nurse", "insights"), false);
   assert.equal(canAccessHmsAiAction("reception", "forecast"), false);
+});
+
+test("patient chart sections are restricted to the teams that need each data class", () => {
+  assert.deepEqual(HMS_PATIENT_CHART_ROLES, {
+    encounters: ["admin", "doctor", "nurse"],
+    prescriptions: ["admin", "doctor", "pharmacist", "nurse"],
+    labs: ["admin", "doctor", "nurse", "lab"],
+    imaging: ["admin", "doctor", "nurse", "radiology"],
+    admissions: ["admin", "doctor", "nurse"],
+    invoices: ["admin", "nurse", "reception"],
+    surgeries: ["admin", "doctor", "nurse"],
+    contact: ["admin", "doctor", "nurse", "reception"],
+    allergies: ["admin", "doctor", "nurse", "pharmacist", "radiology"],
+    chronic: ["admin", "doctor", "nurse", "pharmacist"],
+    insurance: ["admin", "nurse", "reception"],
+    notes: ["admin", "doctor", "nurse"],
+    bloodGroup: ["admin", "doctor", "nurse", "lab"],
+  });
+  assert.equal(canViewHmsPatientChartSection("reception", "encounters"), false);
+  assert.equal(canViewHmsPatientChartSection("reception", "invoices"), true);
+  assert.equal(canViewHmsPatientChartSection("pharmacist", "prescriptions"), true);
+  assert.equal(canViewHmsPatientChartSection("pharmacist", "surgeries"), false);
+  assert.equal(canViewHmsPatientChartSection("lab", "labs"), true);
+  assert.equal(canViewHmsPatientChartSection("lab", "imaging"), false);
+  assert.equal(canViewHmsPatientChartSection("radiology", "imaging"), true);
+  assert.equal(canViewHmsPatientChartSection("radiology", "labs"), false);
 });
