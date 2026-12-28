@@ -171,7 +171,7 @@ npm run release:iso
 | مالک | Dr. Mamon Aminyar |
 | ورود مدیر در دیتابیس دمو | `doctor@aybek.hospital` / `mamonaminyar` |
 | نسخه | HMS v7 · Next.js 15.5.28 |
-| پورت | `0.0.0.0:3000` |
+| آدرس برنامه | `127.0.0.1:3000` · loopback فقط روی همین کمپیوتر |
 | دیتابیس کاری | `data/slotly.db` · دمو: `data/demo-hospital.db` |
 | ساخت ISO | `npm run release:iso` · فایل‌ها در `dist/` و git-ignored |
 
