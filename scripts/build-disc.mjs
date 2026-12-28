@@ -20,8 +20,8 @@
  * Why the application is prebuilt: the hospital computers have no internet and
  * no developer to run npm install. `next build` with `output: "standalone"` copies
  * the server plus only the modules it imports, so the disc works with a plain
- * Node.js install. The database that ships (HOSPITAL/data/demo-hospital.db) is a
- * copy of this machine's hospital including the current clinical catalogue, so
+ * Node.js install. No SQLite database, demo account or patient record is shipped.
+ * The first start provisions one administrator with a unique random password.
  * the first start needs no internet or seeding step.
  *
  * Everything is written fresh each run; nothing is appended to an old disc folder.
@@ -63,7 +63,7 @@ if (!fs.existsSync(path.join(standalone, "server.js"))) {
 }
 // Read catalogue metadata only. New discs never include a live/demo database.
 const hmsSource = fs.readFileSync(path.join(root, "lib", "hms", "db.ts"), "utf8");
-const schemaMatch = hmsSource.match(/const SCHEMA = `([\\s\\S]*?)`;\\s*let ready = false;/);
+const schemaMatch = hmsSource.match(/const SCHEMA = \`([\s\S]*?)\`;\s*let ready = false;/);
 if (!schemaMatch || !schemaMatch[1].includes("CREATE TABLE IF NOT EXISTS hms_users")) {
   die("Could not extract the current HMS schema for the secure offline first-run helper.");
 }
@@ -89,7 +89,7 @@ say("Copying the built application (no npm needed on site)…");
 const hospital = path.join(out, "HOSPITAL");
 copyDir(standalone, hospital, (src, entry) => {
   // .next/cache is a build cache, and any real database or signing key must never
-  // travel on a disc: the shipped data/ is replaced below with the demo copy.
+  // .next/cache is a build cache. No database or signing key may travel on a disc.
   if (src.endsWith(path.join(".next", "cache"))) return true;
   if (entry.name === "data") return true;
   return false;
@@ -353,32 +353,33 @@ for (const file of allFiles) {
 }
 
 const buildTime = new Date().toISOString().replace("T", " ").slice(0, 19);
-const manifestTxt = `AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL
-Delivery disc v${VERSION} — built ${buildTime} UTC
+const manifestTxt = \`AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL
+Delivery disc v\${VERSION} — built \${buildTime} UTC
 
 CONTENTS                          FILES        SIZE
-${Object.entries(byFolder)
+\${Object.entries(byFolder)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([k, v]) => `  ${k.padEnd(28)}${String(v.files).padStart(6)}${mb(v.bytes).padStart(13)}`)
-  .join("\n")}
-  ${"TOTAL".padEnd(28)}${String(allFiles.length).padStart(6)}${mb(totalBytes).padStart(13)}
+  .map(([k, v]) => \`  \${k.padEnd(28)}\${String(v.files).padStart(6)}\${mb(v.bytes).padStart(13)}\`)
+  .join("\\n")}
+  \${"TOTAL".padEnd(28)}\${String(allFiles.length).padStart(6)}\${mb(totalBytes).padStart(13)}
 
-CLINICAL CATALOGUE IN THE SHIPPED DATABASE (data/demo-hospital.db)
-  conditions in catalogue   ${demoStats.conditions}
-  chapters                  ${demoStats.chapters}
-  conditions with example   ${demoStats.prescriptionConditions}
-  medication examples       ${demoStats.prescriptions}
-  formulary reference       ${demoStats.formulary}
-  patients in demo hospital ${demoStats.patients}
-  pharmacy stock medicines  ${demoStats.medicines}
+CLINICAL CATALOGUE REFERENCE
+  conditions in catalogue    \${catalogueStats.conditions}
+  chapters                   \${catalogueStats.chapters}
+  synthetic examples in JSON \${catalogueStats.prescriptions}
+  formulary reference        \${catalogueStats.formulary}
+
+DATA AND SECURITY
+  No hospital database, demo users, synthetic patients, or licence signing key
+  is shipped on this disc. First start provisions one administrator. Existing
+  databases are preserved. Direct LAN binding is disabled.
 
 VERIFY A COPY OF THIS DISC
   Linux / macOS     sha256sum -c MANIFEST-SHA256
   Windows           powershell -Command "Get-FileHash -Algorithm SHA256 <file>"
 
-This disc is not a medical device. The knowledge base and the safety checks are
-an assistant to a doctor, not a replacement for one.
-`;
+This disc is not a medical device. Independent clinical validation remains required.
+\`;
 fs.writeFileSync(path.join(out, "MANIFEST.txt"), manifestTxt.replace(/\n/g, "\r\n"), "utf8");
 
 /* ------------------------------------------------------------- 7. summary */
