@@ -1,6 +1,7 @@
 import { Users } from "lucide-react";
 import { Panel, SectionTitle } from "@/components/hms/ui";
 import { requireHmsPage } from "@/lib/hms/auth";
+import { canViewHmsPatientChartSection } from "@/lib/hms/rbac";
 import { digitsOf } from "@/lib/hms/format";
 import { tx } from "@/lib/hms/i18n";
 import { getLang } from "@/lib/hms/lang-server";
@@ -24,7 +25,20 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
         subtitle={tx(lang, "{n} record(s) on this installation · every visit, result and prescription is linked to the MRN", "{n} رکورد در این نسخه · هر مراجعه، نتیجه و نسخه به شمارهٔ پرونده وصل است", { n: digitsOf(lang, total) })}
         icon={<Users size={14} />}
       />
-      <PatientsTable rows={items} autoOpen={sp.open === "new"} />
+      <PatientsTable
+        rows={items}
+        autoOpen={sp.open === "new"}
+        access={{
+          contact: canViewHmsPatientChartSection(user.role, "contact"),
+          bloodGroup: canViewHmsPatientChartSection(user.role, "bloodGroup"),
+          allergies: canViewHmsPatientChartSection(user.role, "allergies"),
+          insurance: canViewHmsPatientChartSection(user.role, "insurance"),
+          chronic: canViewHmsPatientChartSection(user.role, "chronic"),
+          encounters: canViewHmsPatientChartSection(user.role, "encounters"),
+          prescriptions: canViewHmsPatientChartSection(user.role, "prescriptions"),
+          canRegister: ["admin", "doctor", "nurse", "reception"].includes(user.role),
+        }}
+      />
     </Panel>
   );
 }
