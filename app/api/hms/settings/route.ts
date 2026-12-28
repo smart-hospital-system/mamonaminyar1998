@@ -1,10 +1,10 @@
 import { body, json, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { getSettings, hAudit, saveSettings, DEFAULT_SETTINGS } from "@/lib/hms/db";
 import { APP_THEMES } from "@/lib/hms/templates";
 
 export const GET = route(async () => {
-  await requireHmsApi();
+  await requireHmsResourceApi("settings");
   return json({ settings: getSettings(), defaults: DEFAULT_SETTINGS });
 });
 
