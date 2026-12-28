@@ -16,6 +16,7 @@
  *
  * Exit code 0 = clean, 1 = at least one finding.
  */
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { extname } from "node:path";
@@ -59,14 +60,19 @@ const ALLOW = [
 ];
 
 /**
- * File + line where a long string is intentional and documented, not a leaked
- * credential. Keep this list short and justify every entry.
+ * Exact line-content exceptions for documented legacy constants.
+ *
+ * A file-wide allowlist would hide every future secret added to that file.
+ * Pin both the path and SHA-256 of the entire line so any edit stops matching.
  */
 const ALLOW_LINES = [
-  // Licensing HMAC fallback, used when AYBEK_LICENSE_SECRET is not set. It is a
-  // signing constant, not an account credential — see "Serial licences" in the
-  // README for why the env var should be set on a real deployment.
-  { file: "lib/hms/license.ts", reason: "licence signing fallback" },
+  // Legacy verification-only licence compatibility constant. This exception is
+  // deliberately limited to the exact reviewed line; a changed line is scanned.
+  {
+    file: "lib/hms/license.ts",
+    sha256: "62fbb852210796d6b109fe2e81a6e97ea01d2c21af7232303e11ed0eee6dcf54",
+    reason: "exact legacy licence compatibility line",
+  },
 ];
 
 function trackedFiles() {
@@ -91,9 +97,9 @@ const findings = [];
 for (const file of targets) {
   if (file === SELF || !isText(file)) continue;
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
-  const lineAllow = ALLOW_LINES.some((a) => file === a.file);
   lines.forEach((line, i) => {
-    if (lineAllow) return;
+    const lineHash = createHash("sha256").update(line, "utf8").digest("hex");
+    if (ALLOW_LINES.some((a) => file === a.file && lineHash === a.sha256)) return;
     for (const rule of RULES) {
       rule.re.lastIndex = 0;
       let m;
