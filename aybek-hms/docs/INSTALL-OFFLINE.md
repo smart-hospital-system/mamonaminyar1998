@@ -1,121 +1,49 @@
-# Installing on a computer with no internet
+# Offline deployment — secure hospital installation
 
-The offline version is **not** a reduced version. Same screens, same ten
-prescription designs, same assistant, same monitor. The only difference is that
-the packages and the Node.js installer are already on your USB stick.
+This guide applies to the prebuilt offline disc created by the current
+`npm run release:iso` workflow. The disc contains the standalone application and
+a secure first-run helper. It does **not** contain a hospital database, demo
+accounts, synthetic patient records, or a private licence signing key.
 
----
+## Prepare the offline computer
 
-## A. On the computer that HAS internet (once)
+1. Ensure Node.js 22.13 or newer is installed. If no internet is available, place
+   the trusted Node.js x64 installer in the disc's `TOOLS\` folder before making
+   the ISO.
+2. Copy the disc's `HOSPITAL` folder to a fixed local drive, for example
+   `C:\AybekHMS`.
+3. Double-click `START-HOSPITAL.bat`.
+4. On a new empty database, enter the first administrator's name and email.
+5. The helper creates one administrator with a unique random password and shows
+   it once. Store it securely; it is not saved to a file.
+6. Open <http://127.0.0.1:3000/hms/login> on that computer.
 
-```powershell
-cd E:\Mamonaminyar-HMS-Print-Design-v4
-.\aybek-hms\scripts\install\02-install.ps1        # if not already installed
-.\aybek-hms\scripts\install\05-build.ps1 -OfflineTarget "F:\AybekOffline"
-```
+The disc does not seed synthetic patients or staff.
 
-`F:\` is your USB stick. The script copies:
+## Existing installations
 
-* the application (source, build, database, guides),
-* the npm package cache (`npm-cache\`) — every package the installer needs,
-* the Node.js installer, if `node-v*-x64.msi` is in your Downloads folder.
+The installer excludes database files during program-file copy. Existing patient
+records are preserved. If the existing database has legacy built-in demo
+accounts, the helper requests the exact confirmation `DEACTIVATE-DEMO` before
+disabling only those known demo users and revoking their sessions. Other staff
+and clinical/financial records remain intact. If the database cannot be safely
+inspected or recovered, startup stops rather than replacing it.
 
-If it warns that no `.msi` was found, download
-<https://nodejs.org/dist/latest-v22.x/> → `node-v22.x.x-x64.msi` and copy it into
-`F:\AybekOffline\`. That is the only file the offline machine cannot produce by
-itself.
+## Network access
 
-Safely eject the USB stick.
+Direct LAN binding is disabled. LAN access requires a separately reviewed TLS
+reverse proxy with a trusted certificate and firewall rules blocking direct
+access to the Next.js port. The disc does not configure or validate that network
+topology.
 
----
+## Backups
 
-## B. On the computer WITHOUT internet
+Use consistent SQLite snapshots, encrypt them, and store copies away from the
+server. Do not copy the live database, WAL and SHM as separate files. Verify a
+restore into a new isolated database before any cutover.
 
-### 1. Install Node.js from the stick
+## Clinical validation
 
-Double-click `node-v22.x.x-x64.msi` on the USB stick. Default options. Restart
-PowerShell afterwards.
-
-### 2. Copy the folder to the local disk
-
-Copy `F:\AybekOffline\` to `E:\Mamonaminyar-HMS-Print-Design-v4\` — the local
-disk, **not** the USB stick (the database must live on a fixed disk).
-
-### 3. Install from the local cache
-
-```powershell
-cd E:\Mamonaminyar-HMS-Print-Design-v4
-Set-ExecutionPolicy -Scope Process Bypass
-.\aybek-hms\scripts\install\01-setup.ps1
-.\aybek-hms\scripts\install\02-install.ps1 -OfflineFrom "E:\Mamonaminyar-HMS-Print-Design-v4\npm-cache"
-```
-
-The second command sets `npm_config_offline=true`, so npm never tries to reach
-the network. Expect 2–4 minutes of disk activity.
-
-If the cache is missing or incomplete you will see:
-
-```
-npm error code ENOTCACHED
-```
-
-…which means the cache folder was not copied completely. Re-run step A on the
-connected computer, or copy the **complete** `node_modules` folder from the
-connected computer instead and skip this step entirely (`node_modules` copies
-are portable between Windows machines with the same Node major version).
-
-### 4. Use the database that is already there
-
-The offline package contains `data\slotly.db` — the full demonstration hospital.
-Do **not** run `03-seed.ps1` unless you want to start the demo from scratch:
-
-```powershell
-.\aybek-hms\scripts\install\04-start.ps1
-```
-
-If you prefer a clean demonstration database on the new machine:
-
-```powershell
-.\aybek-hms\scripts\install\03-seed.ps1 -Force
-```
-
-### 5. Activate
-
-```powershell
-.\aybek-hms\scripts\install\09-activate.ps1
-```
-
-Paste the serial. Activation is verified locally (SHA-256 checksum), so it works
-without internet. If you have no serial yet, the trial runs for 14 days from the
-first sign-in.
-
----
-
-## C. What needs the internet, and what does not
-
-| Feature | Internet needed? |
-|---------|------------------|
-| Every screen, every department | No |
-| Prescriptions, printing, PDF export | No |
-| Assistant (interactions, triage, notes, forecasts) | No — runs on this computer |
-| Health monitor and 48-hour repairs | No |
-| Serial activation | No — checksum verified offline |
-| Backups, restore, exports | No |
-| Installing packages (`02-install.ps1`) | Yes, unless `-OfflineFrom` is used |
-| Fonts and images | No — system fonts only, no CDN |
-
-Nothing in the interface loads a remote font, script or image. That was a
-deliberate design decision so that a power cut or an internet cut never leaves
-half a page on screen.
-
----
-
-## D. Keeping the offline copy up to date
-
-When you change something on the connected computer:
-
-1. `05-build.ps1 -OfflineTarget "F:\AybekOffline"` again (overwrites).
-2. On the offline machine, copy **only** `app\`, `lib\`, `components\`,
-   `public\` and `aybek-hms\` from the stick — never `data\` (that would erase
-   the patients entered on that machine).
-3. Run `05-build.ps1` on the offline machine, then `04-start.ps1 -Mode prod`.
+A successful installation does not certify clinical workflows. Independent
+clinical, security, regulatory, backup/restore, printer and diagnostic-device
+validation is required before real patient use.
