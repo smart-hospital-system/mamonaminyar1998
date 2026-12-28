@@ -18,5 +18,6 @@ test("the OPD consultation never submits hard-coded patient age or weight for a 
 
 test("the OPD draft helper does not silently insert medicines from generated dose output", () => {
   assert.doesNotMatch(consult, /doses\.result/);
-  assert.doesNotMatch(consult, /setLines\(\(ls\)/);
+  assert.doesNotMatch(consult, /dosage:\s*d\.dose/);
+  assert.doesNotMatch(consult, /instructions:\s*d\.note/);
 });
