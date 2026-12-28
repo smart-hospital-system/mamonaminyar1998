@@ -1,10 +1,10 @@
 import { body, json, qp, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { hAudit, hNow, hRun, hUid } from "@/lib/hms/db";
 import { listImagingOrders } from "@/lib/hms/queries";
 
 export const GET = route(async (req) => {
-  await requireHmsApi();
+  await requireHmsResourceApi("imaging");
   const p = qp(req);
   return json({ items: listImagingOrders({ status: p.get("status") ?? undefined, modality: p.get("modality") ?? undefined }) });
 });
