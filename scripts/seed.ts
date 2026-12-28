@@ -29,4 +29,4 @@ const counts = {
 
 console.log(`✓ seeded in ${Date.now() - started}ms`);
 console.table(counts);
-console.log("\nSign in with mamon.aminyar650432@gmail.com / mamonaminyar");
+console.log("\nDemo seed completed. This booking workspace is synthetic-only; never enter patient or production business records.");
