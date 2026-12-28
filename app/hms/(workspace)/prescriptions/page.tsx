@@ -13,7 +13,7 @@ import { PrescriptionRegister } from "./register";
 export const dynamic = "force-dynamic";
 
 export default async function PrescriptionsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; patient?: string }> }) {
-  const user = await requireHmsPage();
+  const user = await requireHmsPage(["admin", "doctor", "pharmacist", "nurse"]);
   await hmsReady();
   const lang = await getLang();
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
