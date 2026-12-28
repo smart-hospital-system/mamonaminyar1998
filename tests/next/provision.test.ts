@@ -1,17 +1,25 @@
 import assert from "node:assert/strict";
-import test, { after } from "node:test";
+import test, { after, before } from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 
-// Provisioning tests use only a temporary SQLite file.
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ash-owner-provision-test-"));
-process.env.SLOTLY_DB_PATH = path.join(directory, "new-hospital.sqlite3");
-process.env.SLOTLY_SKIP_SEED = "1";
+let db: DatabaseSync;
+let provisionHmsOwner: (db: DatabaseSync, input: { name: string; email: string; password: string }) => { id: string; name: string; email: string; role: "admin" };
 
-const { hmsDb } = await import("../../lib/hms/db");
-const { provisionHmsOwner } = await import("../../lib/hms/provision");
-const db = hmsDb();
+before(async () => {
+  // Provisioning tests use only a temporary SQLite file.
+  process.env.SLOTLY_DB_PATH = path.join(directory, "new-hospital.sqlite3");
+  process.env.SLOTLY_SKIP_SEED = "1";
+  delete process.env.AYBEK_ENABLE_DEMO_SEED;
+
+  const dbModule = await import("../../lib/hms/db");
+  const provisionModule = await import("../../lib/hms/provision");
+  db = dbModule.hmsDb();
+  provisionHmsOwner = provisionModule.provisionHmsOwner;
+});
 
 after(() => {
   const runtime = globalThis as typeof globalThis & { __slotlyDb?: { close: () => void } };
@@ -20,6 +28,7 @@ after(() => {
   fs.rmSync(directory, { recursive: true, force: true });
   delete process.env.SLOTLY_DB_PATH;
   delete process.env.SLOTLY_SKIP_SEED;
+  delete process.env.AYBEK_ENABLE_DEMO_SEED;
 });
 
 test("first-run provisioning creates one admin and no demo patients or operational records", () => {
