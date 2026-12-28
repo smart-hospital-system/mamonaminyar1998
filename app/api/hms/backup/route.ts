@@ -1,7 +1,7 @@
 import { demoActionsEnabled } from "@/lib/request-security";
 import { body, json, route } from "@/lib/api";
 import { requireHmsApi } from "@/lib/hms/auth";
-import { dumpHms, getSettings, hmsReady, resetHmsData } from "@/lib/hms/db";
+import { dumpHms, getSection, getSettings, hmsReady, resetHmsData } from "@/lib/hms/db";
 import { licenseState } from "@/lib/hms/license";
 
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
@@ -44,6 +44,10 @@ export const POST = route(async (req) => {
   // A reset cannot be undone, so it asks for the word, not just a click.
   if (p.confirm !== "RESET") {
     return json({ error: "Type RESET to confirm — this removes the current hospital data." }, 422);
+  }
+  const deployment = getSection<Record<string, unknown>>("deployment");
+  if (deployment.mode !== "demo") {
+    return json({ error: "Reset is available only for a database explicitly marked as a synthetic demo." }, 403);
   }
   const dropped = resetHmsData();
   return json({ ok: true, message: `Demo hospital rebuilt (${dropped} table(s) replaced).`, by: user.id });
