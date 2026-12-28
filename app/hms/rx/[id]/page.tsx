@@ -16,7 +16,7 @@ export default async function RxPrintPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ template?: string; embed?: string }>;
 }) {
-  await requireHmsPage();
+  await requireHmsPage(["admin", "doctor", "pharmacist", "nurse"]);
   await hmsReady();
   const lang = await getLang();
   const { id } = await params;
