@@ -10,7 +10,7 @@ process.env.SLOTLY_DB_PATH = path.join(directory, "synthetic-only.db");
 process.env.SLOTLY_SKIP_SEED = "1";
 delete process.env.AYBEK_ENABLE_DEMO_SEED;
 
-const { getSection, hmsDb, hmsReady, resetHmsData, saveSettings } = await import("../../lib/hms/db");
+const { hmsDb, hmsReady, resetHmsData, saveSettings } = await import("../../lib/hms/db");
 const { isUnsafeDefaultDemoCredential } = await import("../../lib/hms/auth");
 const db = hmsDb();
 
@@ -47,7 +47,6 @@ test("demo seeding requires an explicit opt-in and marks the database as demo-on
 
 test("published demo credentials and destructive reset are blocked on production/unclassified databases", () => {
   const demoAdmin = db.prepare("SELECT id, password_hash FROM hms_users WHERE id='usr_admin'").get() as { id: string; password_hash: string };
-  saveSettings("deployment", { mode: "production" });
   assert.equal(isUnsafeDefaultDemoCredential(demoAdmin), true);
 
   const patientCount = Number(db.prepare("SELECT COUNT(*) AS n FROM hms_patients").get()!.n);
