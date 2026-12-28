@@ -151,7 +151,7 @@ test("offline-disc generator cannot ship the public demo DB or shared login cred
 
   assert.match(builder, /bootstrap-hms-admin-disc[.]template[.]mjs/);
   assert.match(builder, /JSON[.]stringify\(hmsSchemaSql\)/);
-  assert.match(builder, /slotly[.]db\(?:-wal|-shm|-journal\)/);
+  assert.doesNotMatch(builder, /const demoDb/);
   assert.doesNotMatch(builder, /copyFileSync\(demoDb/);
   assert.doesNotMatch(builder, /doctor@aybek[.]hospital|mamonaminyar/);
   assert.doesNotMatch(builder, /demoStats/);
