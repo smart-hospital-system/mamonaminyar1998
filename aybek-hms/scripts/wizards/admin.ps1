@@ -2,7 +2,7 @@
 . (Join-Path (Split-Path -Parent $PSScriptRoot) "install\_common.ps1")
 . "$PSScriptRoot\_wizard.ps1"
 
-Invoke-DepartmentWizard -Name "OWNER / ADMINISTRATOR" -Path "/hms" -Login "doctor@aybek.hospital" -Steps @(
+Invoke-DepartmentWizard -Name "OWNER / ADMINISTRATOR" -Path "/hms" -Steps @(
     "Open the command centre: every department, the health score and today's money on one screen.",
     "Check the Health monitor card (top-right bell). Critical alarms must be handled before anything else.",
     "Review Settings -> Hospital identity once, so letters and prescriptions carry your legal name and licence number.",
