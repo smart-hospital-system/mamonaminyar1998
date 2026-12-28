@@ -10,7 +10,7 @@
  *   1. check the Node version the app needs
  *   2. lay down the demo hospital if there is no database yet
  *   3. build only when the build is missing or older than the source
- *   4. start Next.js on loopback by default; LAN access requires an explicit host and a clean demo-account gate
+ *   4. start Next.js on loopback only; LAN access requires a separately reviewed TLS reverse proxy
  *
  * Nothing here is destructive: an existing database is never overwritten.
  */
@@ -112,7 +112,7 @@ if (needBuild) {
 }
 
 /* -------------------------------------------------------------------- 4. serve */
-log(`Starting on http://localhost:${PORT} (local to this computer; LAN access requires an explicit AYBEK_HOST and a successful demo-account security check).`);
+log(`Starting on http://localhost:${PORT} (local to this computer; direct LAN binding is disabled. Use a reviewed TLS reverse proxy for network access).`);
 warn("Synthetic demo accounts have published credentials. Change them before any real records; do not expose an unchanged demo to the internet.");
 
 const child = spawn("npx", ["next", "start", "-H", HOST, "-p", PORT], {
