@@ -32,21 +32,24 @@ export function verifyPassword(password: string, hash: string) {
   }
 }
 
+export function isUnsafeDefaultDemoCredential(
+  user: Pick<HmsUser, "id"> & { password_hash: string },
+): boolean {
+  const isSeedAccount = (DEMO_USER_IDS as readonly string[]).includes(user.id);
+  if (!isSeedAccount || !verifyPassword(DEMO_INITIAL_PASSWORD, user.password_hash)) return false;
+  return getSection<Record<string, unknown>>("deployment").mode !== "demo";
+}
+
 export async function hmsLogin(email: string, password: string, userAgent?: string) {
   hmsReady();
   const user = hGet<HmsUser & { password_hash: string }>(
     "SELECT * FROM hms_users WHERE lower(email) = lower(?) AND active = 1",
     [email.trim()]
   );
-  if (user) {
-    const deployment = getSection<Record<string, unknown>>("deployment");
-    const isSeedAccount = (DEMO_USER_IDS as readonly string[]).includes(user.id);
-    const stillUsesPublishedDemoPassword = isSeedAccount && verifyPassword(DEMO_INITIAL_PASSWORD, user.password_hash);
-    // A shipped demo account with its published password must never authenticate
-    // against an unclassified/production database.
-    if (stillUsesPublishedDemoPassword && deployment.mode !== "demo") {
-      return { ok: false as const, error: "Email or password is incorrect." };
-    }
+  // A shipped demo account with its published password must never authenticate
+  // against an unclassified/production database.
+  if (user && isUnsafeDefaultDemoCredential(user)) {
+    return { ok: false as const, error: "Email or password is incorrect." };
   }
   if (!user || !verifyPassword(password, user.password_hash)) {
     return { ok: false as const, error: "Email or password is incorrect." };
