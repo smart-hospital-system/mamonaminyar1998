@@ -52,7 +52,7 @@ Then:
 npm run deploy
 ```
 
-The command initializes a synthetic demo only when the configured database is absent, rebuilds stale sources, and listens on `127.0.0.1` by default (this computer only). It does not overwrite an existing DB. Direct non-loopback binding is deliberately rejected by the deployment configuration. For hospital LAN access, keep Next.js on loopback and use a separately reviewed TLS reverse proxy with a trusted certificate; firewall rules must prevent clients from reaching the Next.js port directly. Published demo accounts must be deactivated before real patient data is entered. This repository does not yet provision or validate that reverse-proxy topology.
+The command preserves an existing database and refuses to create or copy demo data unless `AYBEK_ENABLE_DEMO_SEED=1` is explicitly set for an isolated synthetic evaluation. For a real hospital, configure a NEW `SLOTLY_DB_PATH`, set `SLOTLY_SKIP_SEED=1`, run `npm run hms:provision`, then `npm run deploy`. This creates a single administrator without demo accounts or synthetic patient records. The server listens on `127.0.0.1` by default; direct non-loopback binding is rejected. For hospital LAN access, keep Next.js on loopback and use a separately reviewed TLS reverse proxy with a trusted certificate and firewall rules. This repository does not yet validate that reverse-proxy topology.
 
 Windows Next.js wizard: `aybek-hms\START-HERE.bat`. The helper finds the repository above its nested script location; an old installation on a guessed drive is not assumed. The Node database helper was tested, but native Windows/PowerShell execution was not available in this audit. Do not disable organization-wide execution policy to bypass an error.
 
