@@ -18,7 +18,12 @@ export type LicenseSecretResolutionOptions = {
  */
 export function resolveLicenseSecret(options: LicenseSecretResolutionOptions): string {
   const configured = options.envSecret?.trim();
-  if (configured) return configured;
+  if (configured) {
+    if (configured.length < 32) {
+      throw new Error("Configured license signing secret is too short; use at least 32 characters.");
+    }
+    return configured;
+  }
 
   if (options.storedSecret !== null && options.storedSecret !== undefined) {
     const stored = options.storedSecret.trim();
