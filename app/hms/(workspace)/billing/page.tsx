@@ -12,12 +12,12 @@ import { BillingBoard } from "./board";
 export const dynamic = "force-dynamic";
 
 export default async function BillingPage() {
-  await requireHmsPage(["admin", "reception", "nurse"]);
+  const user = await requireHmsPage(["admin", "reception", "nurse"]);
   await hmsReady();
   const lang = await getLang();
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
   const invoices = listInvoices();
-  const patients = listPatients({ limit: 400 }).items;
+  const patients = listPatients({ limit: 400 }, user.role).items;
   const unpaid = invoices.filter((i) => i.status !== "paid");
   const collected = invoices.reduce((a, i) => a + i.paid, 0);
   const outstanding = unpaid.reduce((a, i) => a + (i.total - i.paid), 0);
