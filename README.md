@@ -127,8 +127,7 @@ are not prescribing approval, and actual patient measurements must not be invent
 
 The repository began life as **Slotly**, a booking platform for small service businesses. That
 half is still here and still builds — `/book` for customers, `/dashboard` for the front desk —
-sharing the same SQLite file but with its own tables and its own seed (`npm run seed`,
-owner `mamon.aminyar650432@gmail.com` / `mamonaminyar`). The hospital lives under `/hms` and is
+sharing the same SQLite file but with its own tables and a separate, demo-only seed (`npm run seed`). The hospital lives under `/hms` and is
 initialized independently by the hospital data layer. `npm run hms:verify` is read-only and refuses an absent database. You can ignore the booking half entirely; nothing in
 the hospital depends on it.
 
