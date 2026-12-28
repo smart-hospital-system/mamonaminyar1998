@@ -32,6 +32,26 @@ export const HMS_API_RESOURCE_ROLES = {
 
 export type HmsApiResource = keyof typeof HMS_API_RESOURCE_ROLES;
 
+export const HMS_AI_ACTION_ROLES = {
+  screen: ["admin", "doctor", "pharmacist", "nurse"],
+  triage: ["admin", "doctor", "nurse"],
+  doses: ["admin", "doctor", "pharmacist"],
+  note: ["admin", "doctor", "nurse"],
+  template: ["admin", "doctor", "pharmacist", "nurse"],
+  lab: ["admin", "lab", "doctor"],
+  insights: ["admin", "doctor"],
+  forecast: ["admin", "doctor"],
+  followups: ["admin", "doctor"],
+  noshow: ["admin", "doctor"],
+  load: ["admin", "doctor"],
+} as const satisfies Record<string, readonly HmsRole[]>;
+
+export type HmsAiAction = keyof typeof HMS_AI_ACTION_ROLES;
+
+export function canAccessHmsAiAction(role: HmsRole, action: HmsAiAction): boolean {
+  return HMS_AI_ACTION_ROLES[action].includes(role as never);
+}
+
 export function canAccessHmsApiResource(role: HmsRole, resource: HmsApiResource): boolean {
   return HMS_API_RESOURCE_ROLES[resource].includes(role as never);
 }
