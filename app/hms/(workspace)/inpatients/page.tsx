@@ -18,7 +18,7 @@ export default async function InpatientsPage() {
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
   const beds = listBeds();
   const admissions = listAdmissions();
-  const patients = listPatients({ limit: 400 }).items;
+  const patients = listPatients({ limit: 400 }, user.role).items;
   const occupied = beds.filter((b) => b.status === "occupied");
 
   return (
