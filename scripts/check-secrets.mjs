@@ -46,12 +46,10 @@ const RULES = [
 ];
 
 /**
- * Values that are documented on purpose and are not real credentials, plus
- * values that live in the source by design (see the note in README).
+ * Narrow false-positive exceptions only. Do not exempt public demo passwords,
+ * whole files, modules or broad substrings from secret scanning.
  */
 const ALLOW = [
-  // The demo sign-in password is published in the README and on the disc by design.
-  /mamonaminyar/,
   // Placeholders in .env.example and docs.
   /^(?:your|change|example|placeholder|x{8,}|\.\.\.)/i,
   // Values that are clearly a variable reference or redacted.
