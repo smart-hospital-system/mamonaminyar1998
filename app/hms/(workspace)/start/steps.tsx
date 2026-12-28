@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowRight, BedDouble, CheckCircle2, Circle, Copy, CreditCard, ExternalLink, FlaskConical, KeyRound,
+  ArrowRight, BedDouble, CheckCircle2, Circle, CreditCard, ExternalLink, FlaskConical, KeyRound,
   Printer, ScanLine, ShieldCheck, Sparkles, Stethoscope, Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -41,14 +41,14 @@ const STEPS: Step[] = [
     where: "/hms/login → /hms/team",
     href: "/hms/team",
     why: [
-      "The starter code is printed in every manual. Until you change it, anyone holding this disc can open your hospital.",
-      "رمز اولیه در همهٔ راهنماها چاپ شده است. تا آن را عوض نکنید، هر کسی که این دیسک را دارد می‌تواند شفاخانهٔ شما را باز کند.",
+      "Your administrator account is created during first-run provisioning. Keep its credentials private and create a separate account for each staff member.",
+      "حساب مدیر هنگام نصب اولیه ایجاد می‌شود. معلومات ورود آن را خصوصی نگه دارید و برای هر کارمند یک حساب جدا بسازید.",
     ],
     actions: [
-      ["Open **Team** from the side menu, find your own name, press **Reset code** and type a long code (16 characters is enough forever).", "از منوی کنار **کارمندان** را باز کنید، نام خودتان را پیدا کنید، **تغییر رمز** را بزنید و یک رمز طولانی بنویسید (۱۶ حرف تا همیشه کافی است)."],
-      ["Write it on the printed card in the disc box — not on the screen, not in a message.", "آن را روی کارت چاپی داخل جعبهٔ دیسک بنویسید — نه روی صفحه، نه در پیام."],
+      ["Open **Team** from the side menu, confirm your administrator account and verify that each staff member has an individual account.", "از منوی کنار **کارمندان** را باز کنید، حساب مدیر را بررسی کنید و برای هر کارمند حساب جداگانه بسازید."],
+      ["Never share the administrator password or reuse it for another employee.", "رمز مدیر را با دیگران شریک نسازید و برای کارمند دیگر دوباره استفاده نکنید."],
     ],
-    tip: ["A long sentence you can remember beats a short code you have to write: “Kabul-surgery-2026-ward”.", "یک جملهٔ طولانی که یادتان می‌ماند از یک رمز کوتاه که باید بنویسید بهتر است: «Kabul-surgery-2026-ward»."],
+    tip: ["Use a unique administrator password and store it in an approved password manager.", "برای مدیر یک رمز یکتا استفاده کنید و آن را در مدیر رمز مورد تأیید نگهداری کنید."],
   },
   {
     id: "identity",
@@ -180,7 +180,6 @@ const KEY = "aybek:start-progress";
 export function StartSteps({ role }: { role: string }) {
   const { tx } = useLang();
   const [done, setDone] = useState<string[]>([]);
-  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -207,16 +206,6 @@ export function StartSteps({ role }: { role: string }) {
   const completed = steps.filter((s) => done.includes(s.id)).length;
   const percent = Math.round((completed / steps.length) * 100);
   const next = steps.find((s) => !done.includes(s.id));
-
-  async function copy(text: string, id: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(id);
-      setTimeout(() => setCopied(null), 1600);
-    } catch {
-      /* clipboard blocked */
-    }
-  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-3">
@@ -253,15 +242,11 @@ export function StartSteps({ role }: { role: string }) {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-2 text-[0.66rem]" style={{ borderColor: "var(--hms-border)", background: "var(--hms-surface)" }}>
+        <div className="mt-3 flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[0.66rem]" style={{ borderColor: "var(--hms-border)", background: "var(--hms-surface)" }}>
           <KeyRound size={12} style={{ color: "var(--hms-brand)" }} />
-          <span style={{ color: "var(--hms-muted)" }}>{tx("Starter sign-in", "ورود اولیه")}</span>
-          <code className="rounded px-1.5 py-0.5" style={{ background: "var(--hms-surface-3)" }}>doctor@aybek.hospital</code>
-          <code className="rounded px-1.5 py-0.5" style={{ background: "var(--hms-surface-3)" }}>mamonaminyar</code>
-          <button onClick={() => copy("doctor@aybek.hospital / mamonaminyar", "starter")} className="hms-btn hms-btn-sm hms-btn-ghost !h-6">
-            {copied === "starter" ? <CheckCircle2 size={10} /> : <Copy size={10} />} {copied === "starter" ? tx("Copied", "کاپی شد") : tx("Copy", "کاپی")}
-          </button>
-          <span className="ms-auto font-semibold" style={{ color: "#b45309" }}>{tx("Change it in step 1.", "در قدم ۱ عوضش کنید.")}</span>
+          <span style={{ color: "var(--hms-muted)" }}>
+            {tx("Use the administrator account created during first-run provisioning. Never use public demo credentials for real hospital records.", "از حساب مدیر که هنگام نصب اولیه ساخته شده استفاده کنید. برای معلومات واقعی مریضان هرگز از حساب‌های نمایشی عمومی استفاده نکنید.")}
+          </span>
         </div>
       </div>
 
