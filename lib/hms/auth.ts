@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { hAll, hGet, hRun, hUid, hmsReady } from "./db";
+import { getSection, hAll, hGet, hRun, hUid, hmsReady } from "./db";
+import { DEMO_INITIAL_PASSWORD, DEMO_USER_IDS } from "./seed";
 
 export type HmsRole = "admin" | "doctor" | "pharmacist" | "lab" | "radiology" | "nurse" | "reception";
 
@@ -37,6 +38,16 @@ export async function hmsLogin(email: string, password: string, userAgent?: stri
     "SELECT * FROM hms_users WHERE lower(email) = lower(?) AND active = 1",
     [email.trim()]
   );
+  if (user) {
+    const deployment = getSection<Record<string, unknown>>("deployment");
+    const isSeedAccount = (DEMO_USER_IDS as readonly string[]).includes(user.id);
+    const stillUsesPublishedDemoPassword = isSeedAccount && verifyPassword(DEMO_INITIAL_PASSWORD, user.password_hash);
+    // A shipped demo account with its published password must never authenticate
+    // against an unclassified/production database.
+    if (stillUsesPublishedDemoPassword && deployment.mode !== "demo") {
+      return { ok: false as const, error: "Email or password is incorrect." };
+    }
+  }
   if (!user || !verifyPassword(password, user.password_hash)) {
     return { ok: false as const, error: "Email or password is incorrect." };
   }
