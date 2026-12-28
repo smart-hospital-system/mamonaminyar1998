@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { hmsReady, hRun, hNow } from "../../lib/hms/db";
-import { patientChart } from "../../lib/hms/queries";
+import { patientChart, listPatients } from "../../lib/hms/queries";
 
 const dir = mkdtempSync(path.join(tmpdir(), "ash-patient-chart-rbac-"));
 process.env.SLOTLY_DB_PATH = path.join(dir, "synthetic-chart.sqlite3");
@@ -99,4 +99,37 @@ test("the clinical team retains the full chart while every result remains synthe
   assert.equal(chart.admissions.length, 1);
   assert.equal(chart.invoices.length, 0); // Billing remains restricted to its assigned roles.
   assert.equal(chart.surgeries.length, 1);
+});
+
+test("the patient register returns only identity and section data allowed to each role", () => {
+  const receptionist = listPatients({ limit: 10 }, "reception").items.find((row) => row.id === patientId)!;
+  assert.ok(receptionist);
+  assert.equal(receptionist.name, "Synthetic Patient");
+  assert.equal(receptionist.mrn, "SYN-CHART-001");
+  assert.equal(receptionist.phone, "+10000000000");
+  assert.equal(receptionist.blood_group, null);
+  assert.equal(receptionist.allergies, null);
+  assert.equal(receptionist.visits, 0);
+  assert.equal(receptionist.last_visit, null);
+  assert.equal(receptionist.open_rx, 0);
+
+  const pharmacist = listPatients({ limit: 10 }, "pharmacist").items.find((row) => row.id === patientId)!;
+  assert.equal(pharmacist.phone, null);
+  assert.equal(pharmacist.allergies, "Synthetic allergy");
+  assert.equal(pharmacist.blood_group, null);
+  assert.equal(pharmacist.open_rx, 0);
+
+  const lab = listPatients({ limit: 10 }, "lab").items.find((row) => row.id === patientId)!;
+  assert.equal(lab.phone, null);
+  assert.equal(lab.blood_group, "O+");
+  assert.equal(lab.allergies, null);
+  assert.equal(lab.visits, 0);
+
+  const doctor = listPatients({ limit: 10 }, "doctor").items.find((row) => row.id === patientId)!;
+  assert.equal(doctor.phone, "+10000000000");
+  assert.equal(doctor.blood_group, "O+");
+  assert.equal(doctor.allergies, "Synthetic allergy");
+  assert.equal(doctor.visits, 1);
+  assert.ok(doctor.last_visit);
+  assert.equal(doctor.open_rx, 1);
 });
