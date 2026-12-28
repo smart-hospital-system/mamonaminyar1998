@@ -6,9 +6,9 @@ build step and no internet connection involved: only Node.js has to be present.
 1. If Node.js 20 or newer is not installed, run the installer kept in `TOOLS\`
    (see `TOOLS\PUT-NODEJS-INSTALLER-HERE.txt`).
 2. Double-click **START-HERE.bat** in the root of the disc.
-3. It copies the hospital to `C:\AybekHMS`, keeps any patient records that are
-   already there, installs the demonstration hospital on a first install, and
-   puts an **Aybek Hospital** shortcut on the desktop.
+3. It copies the **synthetic demo** to `C:\AybekHMS`, preserves any database already
+   there, installs demo data only through the explicit demo wizard, and puts an
+   **Aybek Hospital Demo** shortcut on the desktop. This disc is not a production installer.
 4. Start it from that shortcut, then open <http://localhost:3000/hms/login> and
    use the demo-account panel shown only for the marked synthetic demo database.
    Never enter real patient information in this demonstration installation.
@@ -38,8 +38,9 @@ and must be regenerated from the current source before distributing this update.
 - 225 formulary references, 1 000 stock items
 - patients, staff, billing history and an audit trail to look at
 
-To start with a **completely empty** hospital instead, delete
-`C:\AybekHMS\data\slotly.db` before the first start; the app recreates it empty.
+For a real hospital installation, do not delete, overwrite or repurpose an existing database.
+Choose a NEW `SLOTLY_DB_PATH` and run `npm run hms:provision` from the source checkout.
+This creates one administrator and no synthetic patients, prescriptions or stock.
 
 ## Backups
 
