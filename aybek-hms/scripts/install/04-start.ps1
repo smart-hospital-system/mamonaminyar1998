@@ -3,9 +3,9 @@
   04 - Start the hospital and open it in the browser.
 
 .DESCRIPTION
-  Starts the Next.js server on this machine (all interfaces, so tablets and
-  the reception PC can connect too), waits until it answers, then opens the
-  sign-in page. Press Ctrl+C in this window to stop the hospital.
+  Starts the Next.js server on loopback on this machine only, waits until it
+  answers, then opens the sign-in page. LAN access requires a separately
+  reviewed TLS reverse proxy. Press Ctrl+C in this window to stop the server.
 
 .PARAMETER Mode
   dev    - development server, recompiles as files change (default when no
@@ -37,7 +37,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\next"))) {
     Stop-WithMessage "The packages are not installed yet." "Run .\scripts\install\02-install.ps1 first."
 }
 if (-not (Test-Path -LiteralPath (Join-Path $root "data\slotly.db"))) {
-    Write-Warn "No database found - the hospital will seed itself on first request."
+    Stop-WithMessage "No initialized hospital database was found." "Run step 3 first to create the initial administrator on a new empty database."
 }
 
 $buildId = Join-Path $root ".next\BUILD_ID"
@@ -62,12 +62,9 @@ if ($Mode -eq "prod") {
     $command = "npm run dev -- -p $Port"
 }
 
-# Tell the user where to connect from other devices.
-$ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-        Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } |
-        Select-Object -First 1).IPAddress
-Write-Info "This computer : http://localhost:$Port/hms/login"
-if ($ip) { Write-Info "Other devices : http://${ip}:$Port/hms/login" }
+# Direct LAN binding is disabled in this build. The application is local-only.
+Write-Info "This computer : http://127.0.0.1:$Port/hms/login"
+Write-Warn "Direct LAN access is disabled. Use a separately reviewed TLS reverse proxy for network access."
 Write-Host ""
 Write-Host "  Keep this window open while the hospital is in use." -ForegroundColor Yellow
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor Yellow
