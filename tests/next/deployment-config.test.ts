@@ -39,3 +39,10 @@ test("direct npm dev and start scripts also stay on loopback", () => {
   assert.match(pkg.scripts.dev, /-H 127[.]0[.]0[.]1/);
   assert.match(pkg.scripts.start, /-H 127[.]0[.]0[.]1/);
 });
+
+test("Windows release-disc launcher also binds the standalone server to loopback", () => {
+  const script = readFileSync(join(process.cwd(), "scripts", "build-disc.mjs"), "utf8");
+
+  assert.match(script, /set HOSTNAME=127[.]0[.]0[.]1/);
+  assert.doesNotMatch(script, /set HOSTNAME=0[.]0[.]0[.]0/);
+});
