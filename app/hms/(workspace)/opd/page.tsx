@@ -20,7 +20,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
   const today = new Date().toISOString().slice(0, 10);
   const appts = listAppointments(today);
-  const patients = listPatients({ limit: 400 }).items;
+  const patients = listPatients({ limit: 400 }, user.role).items;
   const encounters = listEncounters(12);
   const kpis = hmsKpis();
   const canPrescribe = ["admin", "doctor"].includes(user.role);
