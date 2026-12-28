@@ -9,7 +9,8 @@ import { statusText, t, tx } from "@/lib/hms/i18n";
 import { getLang } from "@/lib/hms/lang-server";
 import { AreaLine, Bars, Donut, LoadBar } from "@/components/hms/charts";
 import { Btn, Empty, Meter, Panel, Person, Pill as PillTag, SectionTitle, Stat, Status } from "@/components/hms/ui";
-import { getHmsUser } from "@/lib/hms/auth";
+import { getHmsUser, ROLE_HOME } from "@/lib/hms/auth";
+import { redirect } from "next/navigation";
 import { getSection, hGet, hmsReady } from "@/lib/hms/db";
 import { departmentLoad, forecastOpd, generateFollowUps, insights, noShowRisk } from "@/lib/hms/ai";
 import { healthSummary, openAlerts } from "@/lib/hms/alerts";
@@ -27,6 +28,8 @@ export default async function CommandCentre({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const tr = (key: string, vars?: Record<string, string | number>) => t(lang, key, vars);
   const user = await getHmsUser();
+  if (!user) redirect("/hms/login");
+  if (user.role !== "admin" && user.role !== "doctor") redirect(ROLE_HOME[user.role]);
   const identity = getSection<Record<string, unknown>>("identity");
   const kpis = hmsKpis();
   const revenue = revenueSeries(14);
