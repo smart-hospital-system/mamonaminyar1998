@@ -171,9 +171,9 @@ export function hmsReady() {
       return !!db.prepare(`SELECT 1 FROM "${name}" LIMIT 1`).get();
     });
     if (populated) throw new Error("Hospital records exist without staff accounts. Automatic demo seeding refused; preserve the database and review access recovery manually.");
-    if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1") {
+    if (process.env.NODE_ENV === "production" || process.env.AYBEK_ENABLE_DEMO_SEED !== "1") {
       throw new Error(
-        "Hospital database is empty and automatic demo seeding is disabled. For a real installation, run npm run hms:provision with a new SLOTLY_DB_PATH. For isolated evaluation only, explicitly enable AYBEK_ENABLE_DEMO_SEED=1.",
+        "Hospital database is empty and automatic demo seeding is disabled in production. For a real installation, run npm run hms:provision with a new SLOTLY_DB_PATH. For isolated evaluation only, use a non-production environment and explicitly enable AYBEK_ENABLE_DEMO_SEED=1.",
       );
     }
     seedHms(db);
