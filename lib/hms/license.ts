@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { hAll, hGet, hNow, hRun, hUid, getSection, saveSettings } from "./db";
+import { resolveLicenseSecret } from "./license-secret";
 
 /**
  * Offline-first licence keys.
@@ -14,22 +15,14 @@ import { hAll, hGet, hNow, hRun, hUid, getSection, saveSettings } from "./db";
  */
 
 /**
- * The signing key.
+ * Signing-key policy:
+ * 1. Use AYBEK_LICENSE_SECRET when explicitly configured.
+ * 2. Otherwise create and persist a random per-installation key in license.key.
+ * 3. The public legacy constant is verification-only and only applies to serials
+ *    already present in this installation's license table.
  *
- * A key compiled into the source is not a secret: anyone with the file can mint
- * serials. So the signing key is resolved in this order and *never* written into
- * the repository:
- *
- *   1. AYBEK_LICENSE_SECRET from the environment or .env.local (the intended way
- *      for the owner, and what the install guide asks for).
- *   2. data/license.key — a random 32-byte key generated on first use, kept with
- *      the hospital database and ignored by git.
- *   3. LEGACY_SECRET, only to *verify* serials that were already issued before
- *      this change. It is never used to sign a new serial.
- *
- * Consequence: a fresh clone still activates licences out of the box (step 2),
- * but forging one requires the key, which lives on the owner's machine or in the
- * owner's secret store — not in this file.
+ * If a new key cannot be safely persisted, new signing/validation fails closed.
+ * A public source constant must never become a signing fallback.
  */
 const LEGACY_SECRET = "aybek-hms::2026::ten-bed-surgical";
 let cachedSecret: string | null = null;
@@ -39,6 +32,11 @@ function secretPath() {
   return path.join(base, "license.key");
 }
 
+function errorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  return String((error as { code?: unknown }).code);
+}
+
 function resolveSecret(): string {
   if (cachedSecret) return cachedSecret;
   const fromEnv = process.env.AYBEK_LICENSE_SECRET?.trim();
@@ -46,27 +44,35 @@ function resolveSecret(): string {
     cachedSecret = fromEnv;
     return cachedSecret;
   }
+
   const file = secretPath();
+  let storedSecret: string | null;
   try {
-    const existing = fs.readFileSync(file, "utf8").trim();
-    if (existing.length >= 32) {
-      cachedSecret = existing;
-      return cachedSecret;
+    storedSecret = fs.readFileSync(file, "utf8").trim();
+  } catch (error) {
+    if (errorCode(error) !== "ENOENT") {
+      throw new Error("Stored license signing secret cannot be read. Restore it or configure AYBEK_LICENSE_SECRET.");
     }
-  } catch {
-    // No key yet — fall through and make one.
+    storedSecret = null;
   }
-  const fresh = crypto.randomBytes(32).toString("hex");
-  try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, `${fresh}\n`, { mode: 0o600 });
-  } catch {
-    // A read-only installation (a CD, for instance) still has to run: fall back
-    // to the legacy key so licences issued earlier keep working.
-    cachedSecret = LEGACY_SECRET;
-    return cachedSecret;
-  }
-  cachedSecret = fresh;
+
+  cachedSecret = resolveLicenseSecret({
+    envSecret: fromEnv,
+    storedSecret,
+    createSecret: () => crypto.randomBytes(32).toString("hex"),
+    persistSecret: (fresh) => {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      try {
+        fs.writeFileSync(file, `${fresh}\n`, { mode: 0o600, flag: "wx" });
+        return fresh;
+      } catch (error) {
+        if (errorCode(error) !== "EEXIST") throw error;
+        // Another process may have initialized the key first. Reuse its
+        // persisted value rather than allowing two different signing keys.
+        return fs.readFileSync(file, "utf8").trim();
+      }
+    },
+  });
   return cachedSecret;
 }
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0, 1
@@ -121,7 +127,14 @@ export function validateSerial(raw: string) {
   // about — one that was issued before the key moved out of the source. A serial
   // nobody has ever issued must match the current key, so the old constant cannot
   // be used to mint new ones.
-  const currentOk = checksum(body) === match[4];
+  let currentOk = false;
+  try {
+    currentOk = checksum(body) === match[4];
+  } catch {
+    // A missing/unwritable new key must not be replaced with a public signing key.
+    // Previously issued legacy serials can still be checked below against their
+    // existing database record only.
+  }
   const legacyOk = Boolean(existing) && checksum(body, LEGACY_SECRET) === match[4];
   if (!currentOk && !legacyOk) {
     return { valid: false as const, reason: "Checksum mismatch — this serial was not issued by Aybek." };
