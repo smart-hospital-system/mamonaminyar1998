@@ -1,10 +1,10 @@
 import { body, json, qp, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { hAudit, hNow, hRun, hUid, hGet } from "@/lib/hms/db";
 import { listAppointments } from "@/lib/hms/queries";
 
 export const GET = route(async (req) => {
-  await requireHmsApi();
+  await requireHmsResourceApi("appointments");
   const p = qp(req);
   return json({ items: listAppointments(p.get("date") ?? undefined) });
 });
