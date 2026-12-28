@@ -14,7 +14,7 @@ function tempDb() {
 }
 
 function childEnv(dbPath: string, demo = false): NodeJS.ProcessEnv {
-  const env = { ...process.env, SLOTLY_DB_PATH: dbPath };
+  const env: NodeJS.ProcessEnv = { ...process.env, SLOTLY_DB_PATH: dbPath };
   delete env.AYBEK_ENABLE_DEMO_SEED;
   delete env.AYBEK_ENABLE_DEMO_ACTIONS;
   if (demo) env.AYBEK_ENABLE_DEMO_SEED = "1";
