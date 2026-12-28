@@ -5,6 +5,7 @@ import {
   canAccessHmsApiResource,
   type HmsApiResource,
   type HmsRole,
+  ROLE_HOME,
 } from "../../lib/hms/auth";
 
 const allRoles: readonly HmsRole[] = [
@@ -62,4 +63,16 @@ test("clinical and diagnostic reads are denied outside their assigned teams", ()
   assert.equal(canAccessHmsApiResource("lab", "imaging"), false);
   assert.equal(canAccessHmsApiResource("radiology", "beds"), false);
   assert.equal(canAccessHmsApiResource("reception", "surgery"), false);
+});
+
+test("non-administrative roles land on their own workspaces, not the aggregate command centre", () => {
+  assert.deepEqual(ROLE_HOME, {
+    admin: "/hms",
+    doctor: "/hms/opd",
+    pharmacist: "/hms/pharmacy",
+    lab: "/hms/lab",
+    radiology: "/hms/radiology",
+    nurse: "/hms/inpatients",
+    reception: "/hms/patients",
+  });
 });
