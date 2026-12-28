@@ -267,8 +267,15 @@ function init(): DatabaseSync {
 export function getDb(): DatabaseSync {
   if (!globalThis.__slotlyDb) {
     globalThis.__slotlyDb = init();
-    // Seed on first boot (empty database) — keeps the demo alive on first load.
-    if (process.env.SLOTLY_SKIP_SEED !== "1") {
+    // The booking workspace shares the SQLite file with HMS. Never inject
+    // unrelated demo accounts once an HMS schema exists. Real first-run
+    // provisioning also sets SLOTLY_SKIP_SEED before opening a new file.
+    const hospitalSchemaExists = Boolean(
+      globalThis.__slotlyDb.prepare(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='hms_settings'",
+      ).get(),
+    );
+    if (process.env.SLOTLY_SKIP_SEED !== "1" && !hospitalSchemaExists) {
       const row = globalThis.__slotlyDb
         .prepare("SELECT COUNT(*) AS c FROM users")
         .get() as { c: number };
