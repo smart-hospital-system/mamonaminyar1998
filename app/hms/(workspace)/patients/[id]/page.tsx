@@ -114,7 +114,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
       <PatientTimeline events={events} />
 
       <div className="grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
-        <Panel>
+{canView("encounters") && <Panel>
           <SectionTitle title={tr("Clinical notes", "یادداشت‌های کلینیکی")} subtitle={tr("Every encounter, newest first", "همهٔ معاینات، جدیدترین اول")} icon={<Activity size={14} />} />
           <div className="mt-2 space-y-2">
             {encounters.map((e) => (
@@ -129,10 +129,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             ))}
             {!encounters.length && <p className="py-4 text-center text-[0.7rem]" style={{ color: "var(--hms-faint)" }}>{tr("No encounters recorded.", "هیچ معاینه‌ای ثبت نشده.")}</p>}
           </div>
-        </Panel>
+        </Panel>}
 
         <div className="space-y-3.5">
-          <Panel>
+{canView("prescriptions") && <Panel>
             <SectionTitle title={tr("Prescriptions", "نسخه‌ها")} subtitle={tr("Print or re-sign", "چاپ یا امضای مجدد")} icon={<Pill size={14} />} />
             <div className="mt-1.5 space-y-1">
               {prescriptions.map((r) => (
@@ -143,9 +143,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               ))}
               {!prescriptions.length && <p className="py-2 text-[0.68rem]" style={{ color: "var(--hms-faint)" }}>{tr("None yet.", "هنوز نیست.")}</p>}
             </div>
-          </Panel>
+          </Panel>}
 
-          <Panel>
+          {(canView("labs") || canView("imaging")) && <Panel>
             <SectionTitle title={tr("Investigations", "بررسی‌ها")} subtitle={tr("Laboratory and imaging", "لابراتوار و تصویربرداری")} icon={<FlaskConical size={14} />} />
             <div className="mt-1.5 space-y-1 text-[0.68rem]">
               {labs.map((l) => (
@@ -164,12 +164,12 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               ))}
               {!labs.length && !imaging.length && <p className="py-2" style={{ color: "var(--hms-faint)" }}>{tr("No investigations on file.", "هیچ بررسی ثبت نشده.")}</p>}
             </div>
-          </Panel>
+          </Panel>}
         </div>
       </div>
 
       <div className="grid gap-3.5 lg:grid-cols-3">
-        <Panel>
+{canView("admissions") && <Panel>
           <SectionTitle title={tr("Admissions", "بستر شدن‌ها")} subtitle={tr("Ward stays and beds", "اقامت در وارڈ و بسترها")} icon={<CalendarDays size={14} />} />
           <div className="mt-1.5 space-y-1.5 text-[0.68rem]">
             {admissions.map((a) => (
@@ -181,9 +181,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             ))}
             {!admissions.length && <p style={{ color: "var(--hms-faint)" }}>{tr("Never admitted.", "هرگز بستر نشده.")}</p>}
           </div>
-        </Panel>
+        </Panel>}
 
-        <Panel>
+        {canView("surgeries") && <Panel>
           <SectionTitle title={tr("Surgery", "جراحی")} subtitle={tr("Theatre list", "فهرست اتاق عملیات")} icon={<Scissors size={14} />} />
           <div className="mt-1.5 space-y-1 text-[0.68rem]">
             {surgeries.map((s) => (
@@ -195,9 +195,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             ))}
             {!surgeries.length && <p style={{ color: "var(--hms-faint)" }}>{tr("No operations.", "هیچ عملیاتی نیست.")}</p>}
           </div>
-        </Panel>
+        </Panel>}
 
-        <Panel>
+        {canView("invoices") && <Panel>
           <SectionTitle title={tr("Billing", "حساب")} subtitle={tr("Invoices and receipts", "بل‌ها و رسیدها")} icon={<Receipt size={14} />} />
           <div className="mt-1.5 space-y-1 text-[0.68rem]">
             {invoices.map((i) => (
@@ -209,7 +209,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             ))}
             {!invoices.length && <p style={{ color: "var(--hms-faint)" }}>{tr("No invoices.", "هیچ بلی نیست.")}</p>}
           </div>
-        </Panel>
+        </Panel>}
       </div>
 
       <p className="pb-2 text-center text-[0.6rem]" style={{ color: "var(--hms-faint)" }}>
