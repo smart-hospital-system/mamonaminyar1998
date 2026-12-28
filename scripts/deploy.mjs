@@ -47,8 +47,6 @@ log(`Node ${process.versions.node} · ${process.platform}`);
 if (!fs.existsSync(dbPath) && [`${dbPath}-wal`, `${dbPath}-shm`, `${dbPath}-journal`].some((p) => fs.existsSync(p))) {
   fail("Database sidecars exist without the main file. Stop and recover from a verified backup; no demo was copied.");
 }
-const demoPath = path.join(root, "data", "demo-hospital.db");
-
 if (fs.existsSync(dbPath)) {
   // SQLite runs in WAL mode, so most recent writes live in slotly.db-wal until a
   // checkpoint: count the sidecars or the report reads "0.0 MB" for a full hospital.
@@ -56,13 +54,8 @@ if (fs.existsSync(dbPath)) {
     .filter((p) => fs.existsSync(p))
     .reduce((sum, p) => sum + fs.statSync(p).size, 0);
   log(`Database found (${(bytes / 1024 / 1024).toFixed(1)} MB on disk) — keeping the existing hospital records.`);
-} else if (fs.existsSync(demoPath)) {
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  fs.copyFileSync(demoPath, dbPath, fs.constants.COPYFILE_EXCL);
-  fs.chmodSync(dbPath, 0o600);
-  log("No database yet — installed the demonstration hospital that ships with the source.");
 } else {
-  warn("No database and no demo copy found. The first request will create and seed an empty hospital.");
+  fail("No hospital database is initialized. Run the first-install helper or `npm run hms:bootstrap-admin`. The runtime never copies or seeds public demonstration data automatically.");
 }
 
 /* ------------------------------------------------- 2b. clinical catalogue rows */
