@@ -117,7 +117,7 @@ test("the patient register returns only identity and section data allowed to eac
   assert.equal(pharmacist.phone, null);
   assert.equal(pharmacist.allergies, "Synthetic allergy");
   assert.equal(pharmacist.blood_group, null);
-  assert.equal(pharmacist.open_rx, 0);
+  assert.equal(pharmacist.open_rx, 1);
 
   const lab = listPatients({ limit: 10 }, "lab").items.find((row) => row.id === patientId)!;
   assert.equal(lab.phone, null);
