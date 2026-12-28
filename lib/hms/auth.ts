@@ -196,3 +196,13 @@ export async function requireHmsApi(roles?: HmsRole[]): Promise<HmsUser> {
   }
   return user;
 }
+
+/** Authenticate a request and enforce the role policy for a read resource. */
+export async function requireHmsResourceApi(resource: HmsApiResource): Promise<HmsUser> {
+  const user = await requireHmsApi();
+  if (!canAccessHmsApiResource(user.role, resource)) {
+    const { HttpError } = await import("@/lib/auth");
+    throw new HttpError(403, "Your role cannot access this hospital resource.");
+  }
+  return user;
+}
