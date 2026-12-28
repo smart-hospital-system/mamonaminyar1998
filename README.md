@@ -40,7 +40,7 @@ npm run deploy
 **Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` reads `.env.local`,
 validates the port/path, preserves an existing database, installs a synthetic demonstration copy
 only if the target is absent, rebuilds missing/stale application sources, and serves on
-`0.0.0.0:3000`. Published demo credentials must never be exposed to the public internet.
+`127.0.0.1:3000` (this computer only). Direct LAN binding is disabled. For LAN access, keep Next.js on loopback and place a reviewed TLS reverse proxy in front of it, with a trusted certificate and firewall rules that prevent direct access to the application port.
 Set `SLOTLY_DB_PATH` in `.env.local` to select a separate SQLite file; use an isolated demo first.
 
 Open <http://localhost:3000/hms/login> and sign in with `doctor@aybek.hospital` / `mamonaminyar`,
@@ -315,7 +315,7 @@ two `npm run worker:*` scripts, so no cloud build can attach itself to this repo
 | Does the app read any cloud credential? | No. No `CLOUDFLARE_*`, `WRANGLER_*` or `CF_*` variable is read in `app/`, `lib/` or `scripts/`; the only match in the tree is the token *detector* in `scripts/check-secrets.mjs`. |
 | Is a Cloudflare account needed to install or run? | No. |
 | Does anything in CI call wrangler? | No — `.github/workflows/verify.yml` runs install, secret scan, `tsc`, build and `hms:verify`. |
-| How do I reach the hospital from another room? | `npm run deploy` binds `0.0.0.0:3000`; use the computer's LAN address. |
+| How do I reach the hospital from another room? | Direct LAN binding is disabled. Keep Next.js on loopback and use a separately reviewed TLS reverse proxy with firewall rules that block direct access to the application port. This repository does not yet provision that proxy. |
 
 ---
 

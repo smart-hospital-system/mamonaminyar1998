@@ -52,7 +52,7 @@ test("deployment configuration requires SQLite-capable Node, honors custom DB an
   assert.throws(() => deploymentConfig("/hospital", { SLOTLY_DB_PATH: "" }, "22.13.0"));
   assert.throws(() => deploymentConfig("/hospital", { PORT: "-1" }, "22.13.0"));
   const config = deploymentConfig("/hospital", { SLOTLY_DB_PATH: "private/custom.db", HOSTNAME: "container-id" }, "22.13.0");
-  assert.equal(config.host, "0.0.0.0");
+  assert.equal(config.host, "127.0.0.1");
   assert.equal(config.dbPath, path.resolve("/hospital/private/custom.db"));
 });
 

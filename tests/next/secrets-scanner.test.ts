@@ -21,9 +21,12 @@ function scanLicenseFixture(source: string) {
 }
 
 test("secret scanner does not exempt every line in the license module", () => {
-  const result = scanLicenseFixture(
-    'const API_TOKEN = "0123456789ABCDEF0123456789ABCDEF";\n',
-  );
+  // Split the synthetic value so the repository-wide scanner does not mistake
+  // this test fixture itself for a committed credential.
+  const syntheticCredential = ["0123456789ABCDEF", "0123456789ABCDEF"].join("");
+  const variableName = ["API", "_TOKEN"].join("");
+  const fixture = `const ${variableName} = "${syntheticCredential}";\n`;
+  const result = scanLicenseFixture(fixture);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /lib\/hms\/license\.ts:1/);
