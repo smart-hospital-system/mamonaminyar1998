@@ -138,7 +138,7 @@ async function main() {
   } finally {
     db?.close();
     if (lock !== undefined) fs.closeSync(lock);
-    if (fs.existsSync(lockPath)) fs.unlinkSync(lockPath);
+    if (lock !== undefined && fs.existsSync(lockPath)) fs.unlinkSync(lockPath);
   }
 }
 
