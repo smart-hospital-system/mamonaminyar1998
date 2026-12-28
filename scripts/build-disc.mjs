@@ -198,7 +198,7 @@ echo   Close it (or press Ctrl+C) to stop.
 echo.
 
 set PORT=3000
-set HOSTNAME=0.0.0.0
+set HOSTNAME=127.0.0.1
 node server.js
 echo.
 echo   The hospital has stopped. Your records are in data\\slotly.db
