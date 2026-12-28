@@ -268,7 +268,7 @@ export function getDb(): DatabaseSync {
   if (!globalThis.__slotlyDb) {
     globalThis.__slotlyDb = init();
     // Seed on first boot (empty database) — keeps the demo alive on first load.
-    if (process.env.SLOTLY_SKIP_SEED !== "1") {
+    if (process.env.AYBEK_ENABLE_DEMO_SEED === "1" && process.env.SLOTLY_SKIP_SEED !== "1") {
       const row = globalThis.__slotlyDb
         .prepare("SELECT COUNT(*) AS c FROM users")
         .get() as { c: number };
