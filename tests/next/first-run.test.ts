@@ -119,14 +119,28 @@ test("first-run CLI refuses an existing database containing hospital records wit
   } finally { fixture.cleanup(); }
 });
 
-test("runtime refuses to copy the public demo database into a fresh installation", () => {
+test("Windows first-install helper provisions a secure administrator instead of copying the public demo database", () => {
   const fixture = tempDb();
   try {
-    const result = spawnSync(process.execPath, ["scripts/deploy.mjs"], {
-      cwd: process.cwd(), env: childEnv(fixture.path), encoding: "utf8",
+    const env = childEnv(fixture.path);
+    env.ASH_BOOTSTRAP_ADMIN_NAME = "Synthetic Installer Administrator";
+    env.ASH_BOOTSTRAP_ADMIN_EMAIL = "installer-admin@example.invalid";
+    const result = spawnSync(process.execPath, ["scripts/init-next-demo.mjs"], {
+      cwd: process.cwd(), env, encoding: "utf8",
     });
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /hms:bootstrap-admin|administrator/i);
-    assert.equal(existsSync(fixture.path), false);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Initial administrator created/);
+    assert.equal(existsSync(fixture.path), true);
+    const db = new DatabaseSync(fixture.path, { readOnly: true });
+    try {
+      const admins = db.prepare("SELECT name,email,role FROM hms_users").all() as {name:string;email:string;role:string}[];
+      assert.deepEqual(admins, [{
+        name: "Synthetic Installer Administrator",
+        email: "installer-admin@example.invalid",
+        role: "admin",
+      }]);
+      assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM hms_patients").get()!.n), 0);
+      assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM users").get()!.n), 0);
+    } finally { db.close(); }
   } finally { fixture.cleanup(); }
 });
