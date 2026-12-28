@@ -19,7 +19,7 @@ try {
   const isolated = path.join(temp, "synthetic.db");
   const child = spawnSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "-e",
     'import {hmsReady} from "./lib/hms/db"; const db=hmsReady(); db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close();'],
-    { cwd: process.cwd(), env: { ...process.env, SLOTLY_DB_PATH: isolated, SLOTLY_SKIP_SEED: "1", AYBEK_ENABLE_DEMO_SEED: "1" }, stdio: "inherit" });
+    { cwd: process.cwd(), env: { ...process.env, NODE_ENV: "development", SLOTLY_DB_PATH: isolated, SLOTLY_SKIP_SEED: "1", AYBEK_ENABLE_DEMO_SEED: "1" }, stdio: "inherit" });
   if (child.status !== 0 || !fs.existsSync(isolated)) throw new Error("Synthetic seed generation failed.");
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(isolated, target, fs.constants.COPYFILE_EXCL);
