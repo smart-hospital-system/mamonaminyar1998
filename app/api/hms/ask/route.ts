@@ -11,11 +11,11 @@ import { getLang } from "@/lib/hms/lang-server";
  * palette and any future kiosk can ask the hospital a question.
  */
 export const GET = route(async (req) => {
-  await requireHmsApi();
+  const user = await requireHmsApi();
   await hmsReady();
   const q = (qp(req).get("q") ?? "").trim();
   const lang = await getLang();
-  return json({ q, lang, answer: answer(q, lang) });
+  return json({ q, lang, answer: answer(q, lang, user.role) });
 });
 
 export const dynamic = "force-dynamic";
