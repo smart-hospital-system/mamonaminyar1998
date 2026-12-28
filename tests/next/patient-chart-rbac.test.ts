@@ -97,6 +97,6 @@ test("the clinical team retains the full chart while every result remains synthe
   assert.equal(chart.labs.length, 1);
   assert.equal(chart.imaging.length, 1);
   assert.equal(chart.admissions.length, 1);
-  assert.equal(chart.invoices.length, 1);
+  assert.equal(chart.invoices.length, 0); // Billing remains restricted to its assigned roles.
   assert.equal(chart.surgeries.length, 1);
 });
