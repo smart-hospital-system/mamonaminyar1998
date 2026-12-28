@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  HMS_API_RESOURCE_ROLES,
+  canAccessHmsApiResource,
+  type HmsApiResource,
+  type HmsRole,
+} from "../../lib/hms/auth";
+
+const allRoles: readonly HmsRole[] = [
+  "admin",
+  "doctor",
+  "pharmacist",
+  "lab",
+  "radiology",
+  "nurse",
+  "reception",
+];
+
+const expected: Record<HmsApiResource, readonly HmsRole[]> = {
+  appointments: ["admin", "doctor", "nurse", "reception"],
+  encounters: ["admin", "doctor", "nurse", "reception"],
+  prescriptions: ["admin", "doctor", "pharmacist", "nurse"],
+  lab: ["admin", "lab", "doctor"],
+  imaging: ["admin", "radiology", "doctor"],
+  beds: ["admin", "nurse", "doctor"],
+  surgery: ["admin", "doctor", "nurse"],
+  invoices: ["admin", "reception", "nurse"],
+  medicines: ["admin", "pharmacist", "nurse"],
+  settings: ["admin"],
+  license: ["admin"],
+};
+
+test("the API resource matrix matches the explicitly approved workspace role groups", () => {
+  assert.deepEqual(HMS_API_RESOURCE_ROLES, expected);
+});
+
+test("each API resource allows only the roles assigned to its workspace", () => {
+  for (const resource of Object.keys(expected) as HmsApiResource[]) {
+    for (const role of allRoles) {
+      assert.equal(
+        canAccessHmsApiResource(role, resource),
+        expected[resource].includes(role),
+        `${role} access to ${resource} must match the workspace access policy`,
+      );
+    }
+  }
+});
+
+test("administrative configuration and licensing endpoints are admin-only", () => {
+  for (const role of allRoles) {
+    assert.equal(canAccessHmsApiResource(role, "settings"), role === "admin");
+    assert.equal(canAccessHmsApiResource(role, "license"), role === "admin");
+  }
+});
+
+test("clinical and diagnostic reads are denied outside their assigned teams", () => {
+  assert.equal(canAccessHmsApiResource("reception", "lab"), false);
+  assert.equal(canAccessHmsApiResource("pharmacist", "lab"), false);
+  assert.equal(canAccessHmsApiResource("nurse", "imaging"), false);
+  assert.equal(canAccessHmsApiResource("lab", "imaging"), false);
+  assert.equal(canAccessHmsApiResource("radiology", "beds"), false);
+  assert.equal(canAccessHmsApiResource("reception", "surgery"), false);
+});
