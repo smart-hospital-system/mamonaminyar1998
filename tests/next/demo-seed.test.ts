@@ -40,6 +40,13 @@ after(() => {
 
 test("an empty hospital database refuses implicit demo users and patient records", () => {
   assert.throws(() => hmsReady(), /demo seeding is disabled/i);
+  const oldNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  process.env.AYBEK_ENABLE_DEMO_SEED = "1";
+  assert.throws(() => hmsReady(), /disabled in production/i);
+  if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = oldNodeEnv;
+  delete process.env.AYBEK_ENABLE_DEMO_SEED;
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM hms_users").get()!.n), 0);
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM hms_patients").get()!.n), 0);
 });
