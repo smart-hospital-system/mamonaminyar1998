@@ -100,100 +100,71 @@ if (fs.existsSync(path.join(root, "public"))) copyDir(path.join(root, "public"),
 
 const hospitalData = path.join(hospital, "data");
 fs.mkdirSync(hospitalData, { recursive: true });
-fs.copyFileSync(demoDb, path.join(hospitalData, "demo-hospital.db"));
-// first start needs something to open; deploy.mjs on a normal install copies it,
-// and START-HOSPITAL.bat on the disc does the same in one line
-ok(`HOSPITAL/ ready (${mb(dirSize(hospital))})`);
+// Preserve non-sensitive reference/catalogue files, never ship databases or private keys.
+copyDir(path.join(root, "data"), hospitalData, (src, entry) =>
+  entry.isDirectory() ? false :
+    /\.(?:db|sqlite|sqlite3)$/i.test(entry.name) ||
+    /^(?:license\.key|slotly\.db(?:-wal|-shm|-journal)?|demo-hospital\.db)$/i.test(entry.name)
+);
+const bootstrapTemplate = fs.readFileSync(path.join(root, "scripts", "bootstrap-hms-admin-disc.template.mjs"), "utf8");
+if (!bootstrapTemplate.includes("/*__HMS_SCHEMA_SQL__*/")) die("Standalone first-run template is missing its HMS schema marker.");
+const bootstrapSource = bootstrapTemplate.replace("/*__HMS_SCHEMA_SQL__*/", JSON.stringify(hmsSchemaSql));
+fs.writeFileSync(path.join(hospital, "bootstrap-admin.mjs"), bootstrapSource, "utf8");
+ok(`HOSPITAL/ prepared with secure first-run administrator bootstrap and no shipped database (${mb(dirSize(hospital))})`);
 
-const startBat = `@echo off
-rem ==========================================================================
-rem  Aybek Ten-Bed Specialy Surgical Hospital - start the hospital
-rem  No internet, no npm, no build step. Just Node.js and this folder.
-rem ==========================================================================
-setlocal
-cd /d "%~dp0"
-where node >nul 2>&1
-if errorlevel 1 (
-  echo.
-  echo   Node.js is not installed on this computer.
-  echo   Run the installer in TOOLS\\ first, then start this file again.
-  echo   -^>  https://nodejs.org  ^(LTS 20 or newer^)
-  echo.
-  pause
-  exit /b 1
-)
+const startBat = [
+  "@echo off",
+  "rem Aybek Hospital - secure first-run setup and local-only start",
+  "setlocal",
+  'cd /d "%~dp0"',
+  "where node >nul 2>&1",
+  "if errorlevel 1 (echo Node.js 22 or newer is required. Install it from TOOLS and retry.& pause & exit /b 1)",
+  'if not exist "data" mkdir "data"',
+  "echo First-run security check. New installations create one administrator.",
+  "echo Existing patient records are preserved. Legacy demo accounts require explicit confirmation to disable.",
+  "node bootstrap-admin.mjs",
+  "if errorlevel 1 (echo Setup was not completed. No demo database was copied.& pause & exit /b 1)",
+  "echo.",
+  "echo Hospital is starting locally: http://127.0.0.1:3000/hms/login",
+  "echo Direct LAN binding is disabled. LAN access requires a reviewed TLS reverse proxy.",
+  "echo Keep this window open. Press Ctrl+C to stop.",
+  "echo.",
+  "set PORT=3000",
+  "set HOSTNAME=127.0.0.1",
+  "node server.js",
+  "echo Hospital server stopped. Database: data\\slotly.db",
+  "pause"
+].join("\\r\\n");
+fs.writeFileSync(path.join(hospital, "START-HOSPITAL.bat"), startBat, "utf8");
 
-if not exist "data" mkdir "data"
-if not exist "data\\slotly.db" (
-  if exist "data\\demo-hospital.db" (
-    copy /y "data\\demo-hospital.db" "data\\slotly.db" >nul
-    echo   First start: installed the demonstration hospital.
-  )
-)
-
-echo.
-echo   Aybek Hospital is starting.
-echo   Open your browser at:  http://localhost:3000
-echo   Sign in: doctor@aybek.hospital / mamonaminyar
-echo.
-echo   Keep this window open while the hospital is in use.
-echo   Close it (or press Ctrl+C) to stop.
-echo.
-
-set PORT=3000
-set HOSTNAME=127.0.0.1
-node server.js
-echo.
-echo   The hospital has stopped. Your records are in data\\slotly.db
-pause
-`;
-fs.writeFileSync(path.join(hospital, "START-HOSPITAL.bat"), startBat.replace(/\n/g, "\r\n"), "utf8");
-
-const firstReadme = `AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL
-شفاخانه ده بستر جراحی ایبک
-Version ${VERSION} — offline installation disc
-
-WHAT IS ON THIS DISC
-
-  HOSPITAL\\   The hospital, already built. Needs only Node.js.
-  TOOLS\\      Node.js installer goes here, plus the ISO and DVD scripts.
-  DOCS\\       The guides, in Dari and English.
-  SOURCE\\     The sources, for whoever maintains the hospital later.
-
-HOW TO INSTALL  (10-15 minutes, no internet needed)
-
-  1. If Node.js is not on the computer, run the installer in TOOLS\\ and click Next
-     until it finishes. If TOOLS\\ has no installer, install Node.js LTS 20 or newer
-     on a computer that does have internet, copy the .msi here, then run it.
-  2. Copy the whole HOSPITAL folder to the hospital computer, for example to
-     C:\\Aybek-Hospital
-  3. Double-click START-HOSPITAL.bat inside that folder.
-  4. The browser opens at http://localhost:3000
-     Sign in with  doctor@aybek.hospital  /  mamonaminyar
-  5. Change the password in Settings the same day, and write it down.
-
-WHAT YOU GET
-
-  ${demoStats.conditions} conditions (${demoStats.chapters} chapters), ${demoStats.prescriptions} medication examples already in the register,
-  ${demoStats.formulary} formulary medicines, 1000 stock items, 21 screens, bilingual
-  English and Dari, ten printed prescription papers, twelve themes.
-
-YOUR DATA
-
-  Every patient, prescription, bill and stock movement lives in ONE file:
-      HOSPITAL\\data\\slotly.db
-  Copy that file and you have a complete backup. See DOCS for the backup guide.
-
-  The disc ships data\\demo-hospital.db, a demonstration hospital. The first
-  start copies it to slotly.db. To begin with a completely empty hospital,
-  delete slotly.db before starting and it will be created empty.
-
-THIS DISC IS NOT A MEDICAL DEVICE
-
-  The knowledge base and the safety checks are a working assistant, not a
-  substitute for a doctor's judgement. Review every prescription yourself.
-`;
-fs.writeFileSync(path.join(out, "README-FIRST-FA.txt"), firstReadme.replace(/\n/g, "\r\n"), "utf8");
+const firstReadme = [
+  "AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL",
+  "شفاخانه ده بستر جراحی ایبک",
+  `Version ${VERSION} — offline installation disc`,
+  "",
+  "INSTALL",
+  "  1. Install Node.js 22 or newer if it is not already present.",
+  "  2. Copy the complete HOSPITAL folder to C:\\\\Aybek-Hospital.",
+  "  3. Double-click START-HOSPITAL.bat.",
+  "  4. On a new empty database, enter the first administrator name and email.",
+  "  5. A unique random password is displayed once. Save it securely.",
+  "  6. Open http://127.0.0.1:3000/hms/login.",
+  "",
+  "EXISTING INSTALLATIONS",
+  "  Existing databases are preserved. If built-in demo accounts are active,",
+  "  the helper asks for DEACTIVATE-DEMO before disabling only those known",
+  "  accounts and invalidating their sessions. Other staff and hospital records",
+  "  are preserved.",
+  "",
+  "DATA AND SECURITY",
+  "  No hospital database, demo users, synthetic patients, or licence signing key",
+  "  is shipped on this disc. The application binds to 127.0.0.1 only.",
+  "  LAN use requires a reviewed TLS reverse proxy and firewall restrictions.",
+  "",
+  "NOT A MEDICAL DEVICE",
+  "  Independent clinical validation remains required."
+].join("\\r\\n");
+fs.writeFileSync(path.join(out, "README-FIRST-FA.txt"), firstReadme, "utf8");
 
 /* ------------------------------------------------------------ 2. root artefacts */
 const discSrc = path.join(root, "aybek-hms", "disc");
