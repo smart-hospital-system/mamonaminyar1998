@@ -157,9 +157,26 @@ if (fs.existsSync(path.join(root, "public"))) copyDir(path.join(root, "public"),
 
 const hospitalData = path.join(hospital, "data");
 fs.mkdirSync(hospitalData, { recursive: true });
-fs.copyFileSync(demoDb, path.join(hospitalData, "demo-hospital.db"));
-// first start needs something to open; deploy.mjs on a normal install copies it,
-// and START-HOSPITAL.bat on the disc does the same in one line
+const packagedDemo = path.join(hospitalData, "demo-hospital.db");
+fs.copyFileSync(demoDb, packagedDemo);
+
+// Mark only the isolated distribution copy as demo. The source database and
+// every existing hospital database remain untouched.
+const demo = new DatabaseSync(packagedDemo);
+try {
+  if (!demo.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hms_settings'").get()) {
+    die("The demonstration database is missing hospital settings; refusing to package an unclassified database.");
+  }
+  const row = demo.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get();
+  const previous = row ? JSON.parse(row.value) : {};
+  if (previous.mode === "production") {
+    die("Refusing to package a database already marked as production.");
+  }
+  demo.prepare("INSERT INTO hms_settings (section,value,updated_at) VALUES ('deployment',?,?) ON CONFLICT(section) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+    .run(JSON.stringify({ ...previous, mode: "demo", seeded_by: "explicit-demo-disc-package", demo_seed_enabled: true }), new Date().toISOString());
+} finally {
+  demo.close();
+}
 ok(`HOSPITAL/ ready (${mb(dirSize(hospital))})`);
 
 const startBat = `@echo off
@@ -174,7 +191,7 @@ if errorlevel 1 (
   echo.
   echo   Node.js is not installed on this computer.
   echo   Run the installer in TOOLS\\ first, then start this file again.
-  echo   -^>  https://nodejs.org  ^(LTS 20 or newer^)
+  echo   -^>  https://nodejs.org  ^(LTS 22.13 or newer^)
   echo.
   pause
   exit /b 1
@@ -219,15 +236,15 @@ WHAT IS ON THIS DISC
 
 HOW TO INSTALL  (10-15 minutes, no internet needed)
 
-  1. If Node.js is not on the computer, run the installer in TOOLS\\ and click Next
-     until it finishes. If TOOLS\\ has no installer, install Node.js LTS 20 or newer
+  1. If Node.js 22.13+ is not on the computer, run the installer in TOOLS\\ and click Next
+     until it finishes. If TOOLS\\ has no installer, install Node.js 22.13+ or newer
      on a computer that does have internet, copy the .msi here, then run it.
   2. Copy the whole HOSPITAL folder to the hospital computer, for example to
      C:\\Aybek-Hospital
   3. Double-click START-HOSPITAL.bat inside that folder.
   4. The browser opens at http://localhost:3000
-     Sign in with  doctor@aybek.hospital  /  mamonaminyar
-  5. Change the password in Settings the same day, and write it down.
+     This disc contains a synthetic DEMO. Use the demo-account panel on the login page.
+     Never enter real patient records in this demo database.
 
 WHAT YOU GET
 
@@ -239,11 +256,12 @@ YOUR DATA
 
   Every patient, prescription, bill and stock movement lives in ONE file:
       HOSPITAL\\data\\slotly.db
-  Copy that file and you have a complete backup. See DOCS for the backup guide.
+  Use the verified SQLite backup/restore tools in DOCS. Do not raw-copy a live database or its WAL sidecars.
 
-  The disc ships data\\demo-hospital.db, a demonstration hospital. The first
-  start copies it to slotly.db. To begin with a completely empty hospital,
-  delete slotly.db before starting and it will be created empty.
+  The disc ships data\\demo-hospital.db and is DEMO ONLY. The first start copies
+  it to slotly.db. For a real hospital, use a NEW database path and run
+  npm run hms:provision from the source checkout. Never delete or overwrite
+  an existing patient database to make an empty installation.
 
 THIS DISC IS NOT A MEDICAL DEVICE
 
