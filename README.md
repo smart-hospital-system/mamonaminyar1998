@@ -342,11 +342,13 @@ npm run check:secrets     # → check:secrets — clean. Scanned 310 path(s)…
 If a token is ever exposed (chat, screenshot, commit): **revoke it first**, then issue a new one. A
 commit is not private just because the repository is — and history keeps what you delete later.
 
-**Serial licences:** `lib/hms/license.ts` signs licence keys with `AYBEK_LICENSE_SECRET`, falling
-back to a constant in that file, so licences work out of the box on a fresh clone. That fallback is
-public by design (it is in the source); on a real commercial deployment set `AYBEK_LICENSE_SECRET`
-in the hospital's own `.env.local` before issuing serials, and keep that value backed up — rotating
-it invalidates every licence signed with the old one.
+**Serial licences:** new licence keys are signed only with `AYBEK_LICENSE_SECRET` or a random
+32-byte key persisted as `license.key` beside the installation database. If the key cannot be
+persisted, issuance fails closed; there is no source-controlled default signing key. Protect and
+back up the persisted key with the database. Previously issued legacy serials are accepted only
+when their serial already exists in that installation's licence table. For an explicitly managed
+key, set `AYBEK_LICENSE_SECRET` in the local `.env.local` before issuing serials and protect that
+value separately; rotating it requires a planned licence reissue.
 
 ---
 
