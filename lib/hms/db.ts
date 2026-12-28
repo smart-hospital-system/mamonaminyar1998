@@ -171,7 +171,18 @@ export function hmsReady() {
       return !!db.prepare(`SELECT 1 FROM "${name}" LIMIT 1`).get();
     });
     if (populated) throw new Error("Hospital records exist without staff accounts. Automatic demo seeding refused; preserve the database and review access recovery manually.");
+    if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1") {
+      throw new Error(
+        "Hospital database is empty and automatic demo seeding is disabled. For a real installation, run npm run hms:provision with a new SLOTLY_DB_PATH. For isolated evaluation only, explicitly enable AYBEK_ENABLE_DEMO_SEED=1.",
+      );
+    }
     seedHms(db);
+    saveSettings("deployment", {
+      mode: "demo",
+      seeded_at: hNow(),
+      seeded_by: "explicit-demo-seed",
+      demo_seed_enabled: true,
+    });
   }
   return db;
 }
@@ -200,14 +211,27 @@ export function dumpHms(): { table: string; rows: Record<string, unknown>[] }[] 
  */
 export function resetHmsData() {
   const db = hmsDb();
+  const deployment = getSection<Record<string, unknown>>("deployment");
+  if (deployment.mode !== "demo" || process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1") {
+    throw new Error("Hospital reset is permitted only for an explicitly marked demo database with explicit destructive opt-in.");
+  }
   const tables = db
     .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hms_%' AND name NOT LIKE 'sqlite_%'")
     .all() as { name: string }[];
   db.exec("PRAGMA foreign_keys = OFF;");
-  for (const t of tables) db.exec(`DROP TABLE IF EXISTS "${t.name}"`);
-  db.exec(SCHEMA);
-  seedHms(db);
-  db.exec("PRAGMA foreign_keys = ON;");
+  try {
+    for (const t of tables) db.exec(`DROP TABLE IF EXISTS "${t.name}"`);
+    db.exec(SCHEMA);
+    seedHms(db);
+    saveSettings("deployment", {
+      mode: "demo",
+      seeded_at: hNow(),
+      seeded_by: "explicit-demo-reset",
+      demo_seed_enabled: true,
+    });
+  } finally {
+    db.exec("PRAGMA foreign_keys = ON;");
+  }
   return tables.length;
 }
 
