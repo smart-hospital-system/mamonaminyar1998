@@ -60,6 +60,9 @@ async function collectIdentity(prompt) {
 
 async function main() {
   fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(dbFile) && ["-wal","-shm","-journal"].some((suffix) => fs.existsSync(dbFile + suffix))) {
+    throw new Error("SQLite sidecars exist without the database file. Stop and recover manually; no setup was attempted.");
+  }
   let lock;
   let db;
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
