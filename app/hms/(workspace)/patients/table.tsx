@@ -131,7 +131,7 @@ export function PatientsTable({ rows, autoOpen, access }: { rows: Row[]; autoOpe
                 <td className="hms-td capitalize">{statusText(lang, r.gender)} · {age(r.dob, lang)}</td>
                 {access.contact && <td className="hms-td whitespace-nowrap">{r.phone ?? "—"}</td>}
                 {access.bloodGroup && <td className="hms-td">{r.blood_group ?? "—"}</td>}
-                {access.allergies && <td className="hms-td max-w-[10rem] truncate">{r.allergies && r.allergies !== "None" ? <span style={{ color: "#b91c1c" }}>{r.allergies}</span> : <span style={{ color: "var(--hms-faint)" }}>{tx("None recorded", "ثبت نشده")}</span>}</td>}
+                {access.allergies && <td className="hms-td max-w-[10rem] truncate">{r.allergies === "None" ? <span style={{ color: "var(--hms-faint)" }}>{tx("No known allergy", "حساسیت شناخته‌شده ندارد")}</span> : r.allergies ? <span style={{ color: "#b91c1c" }}>{r.allergies}</span> : <span style={{ color: "var(--hms-faint)" }}>{tx("Not recorded", "ثبت نشده")}</span>}</td>}
                 {access.encounters && <><td className="hms-td">{digitsOf(lang, r.visits)}</td><td className="hms-td whitespace-nowrap">{r.last_visit ? dateShort(r.last_visit, lang) : "—"}</td></>}
                 {access.prescriptions && <td className="hms-td">{r.open_rx > 0 ? <Pill tone="warn">{digitsOf(lang, r.open_rx)}</Pill> : <span style={{ color: "var(--hms-faint)" }}>—</span>}</td>}
                 <td className="hms-td text-right"><Link href={`/hms/patients/${r.id}`} className="text-[0.68rem] font-semibold" style={{ color: "var(--hms-brand)" }}>{tx("Open chart →", "باز کردن پرونده →")}</Link></td>
