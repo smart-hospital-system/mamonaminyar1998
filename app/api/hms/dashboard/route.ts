@@ -1,5 +1,5 @@
 import { json, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsResourceApi } from "@/lib/hms/auth";
 import { hmsReady, getSettings } from "@/lib/hms/db";
 import { departmentLoad, forecastOpd, generateFollowUps, insights, noShowRisk } from "@/lib/hms/ai";
 import { healthSummary, openAlerts } from "@/lib/hms/alerts";
@@ -9,7 +9,7 @@ import {
 } from "@/lib/hms/queries";
 
 export const GET = route(async () => {
-  await requireHmsApi();
+  await requireHmsResourceApi("analytics");
   hmsReady();
   const today = new Date().toISOString().slice(0, 10);
   return json({
