@@ -180,135 +180,49 @@ for (const name of ["AUTORUN.INF", "CHECKLIST-FA.txt", "RAHNAMA-FA.html"]) {
     warn(`${name} missing from aybek-hms/disc — the disc will not auto-start on Windows`);
   }
 }
-const startHere = `@echo off
-rem ==========================================================================
-rem  Aybek Ten-Bed Specialy Surgical Hospital - install from this disc
-rem
-rem  The disc carries the hospital already built, so there is no npm install,
-rem  no internet and no build step: only Node.js has to be on the computer.
-rem  Existing patient data is never overwritten.
-rem ==========================================================================
-setlocal EnableDelayedExpansion
-title Aybek Ten-Bed Specialy Surgical Hospital - install from disc
-cd /d "%~dp0"
-
-set "TARGET=C:\\AybekHMS"
-if exist "%ProgramFiles(x86)%" set "TARGET=C:\\AybekHMS"
-
-echo ==========================================================================
-echo   Aybek Ten-Bed Specialy Surgical Hospital   version ${VERSION}
-echo   Installing from this disc
-echo ==========================================================================
-echo.
-echo   Persian guide ....... RAHNAMA-FA.html   (open in a browser)
-echo   English guide ....... DOCS\\DISC-INSTALL.md
-echo.
-
-rem ------------------------------------------------------------------ Node.js
-where node >nul 2>nul
-if errorlevel 1 goto nonode
-for /f "delims=v." %%a in ('node -v') do set MAJOR=%%a
-if not defined MAJOR goto nonode
-if !MAJOR! LSS 20 goto oldnode
-echo   [1/4] Node.js is present.
-echo.
-
-rem -------------------------------------------------------------------- target
-if exist "%TARGET%\\server.js" (
-  echo   An earlier installation is in %TARGET%
-  choice /C YN /M "        Update the program and keep the patient records"
-  if errorlevel 2 goto cancelled
-  echo.
-  echo   [2/4] Updating %TARGET% ...
-) else (
-  echo   [2/4] Installing into %TARGET% ...
-)
-robocopy "%~dp0HOSPITAL" "%TARGET%" /E /NFL /NDL /NJH /NJS /NP /XF slotly.db slotly.db-wal slotly.db-shm >nul
-if errorlevel 8 goto copyfail
-echo         Done, %TARGET% contains the hospital.
-echo.
-
-rem ---------------------------------------------------------------------- data
-if exist "%TARGET%\\data\\slotly.db" (
-  echo   [3/4] Patient records found - keeping them.
-) else (
-  if exist "%TARGET%\\data\\demo-hospital.db" (
-    copy /y "%TARGET%\\data\\demo-hospital.db" "%TARGET%\\data\\slotly.db" >nul
-    echo   [3/4] Installed the demonstration hospital ^(${demoStats.conditions} conditions, ${demoStats.prescriptions} prescriptions^).
-  ) else (
-    echo   [3/4] No database yet - the first start creates an empty hospital.
-  )
-)
-echo.
-
-rem ------------------------------------------------------------------ shortcut
-echo   [4/4] Desktop shortcut
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\\Aybek Hospital.lnk');" ^
-  "$s.TargetPath='%TARGET%\\START-HOSPITAL.bat'; $s.WorkingDirectory='%TARGET%';" ^
-  "$s.IconLocation='%SystemRoot%\\System32\\shell32.dll,21'; $s.Save()" >nul 2>nul
-if exist "%USERPROFILE%\\Desktop\\Aybek Hospital.lnk" (
-  echo         Added "Aybek Hospital" to the desktop.
-) else (
-  echo         Could not add the shortcut - start the hospital from %TARGET%\\START-HOSPITAL.bat
-)
-echo.
-echo ==========================================================================
-echo   Installed.
-echo.
-echo   Start it from the desktop shortcut, or from %TARGET%\\START-HOSPITAL.bat
-echo   then open  http://localhost:3000
-echo   Sign in:  doctor@aybek.hospital  /  mamonaminyar
-echo.
-echo   Change that password in Settings on the first day.
-echo   Your records live in ONE file: %TARGET%\\data\\slotly.db
-echo ==========================================================================
-echo.
-choice /C YN /M "  Start the hospital now"
-if errorlevel 2 goto done
-cd /d "%TARGET%"
-call "%TARGET%\\START-HOSPITAL.bat"
-goto done
-
-:nonode
-echo.
-echo   [X] Node.js was not found on this computer.
-echo.
-echo       Put the Node.js installer in TOOLS\\ (see TOOLS\\PUT-NODEJS-INSTALLER-HERE.txt),
-echo       run it, click Next until it finishes, then double-click START-HERE.bat again.
-echo       Persian explanation: RAHNAMA-FA.html - section 6
-echo.
-pause
-exit /b 1
-
-:oldnode
-echo.
-echo   [X] This computer has an old Node.js. Version 20 or newer is required.
-echo       Remove the old one, install the new one from TOOLS\\, run this file again.
-echo.
-pause
-exit /b 1
-
-:copyfail
-echo.
-echo   [X] Could not copy the files to %TARGET%.
-echo       Close any window using that folder, or right-click START-HERE.bat and
-echo       choose "Run as administrator".
-echo.
-pause
-exit /b 1
-
-:cancelled
-echo.
-echo   Nothing was changed.
-pause
-exit /b 0
-
-:done
-echo.
-pause
-exit /b 0
-`;
+const startHere = [
+  "@echo off",
+  "setlocal",
+  "title Aybek Hospital - secure installation from disc",
+  "cd /d \"%~dp0\"",
+  "set TARGET=C:\\AybekHMS",
+  "where node >nul 2>nul",
+  "if errorlevel 1 goto nonode",
+  "node -e \"process.exit(Number(process.versions.node.split(String.fromCharCode(46))[0]) >= 22 ? 0 : 1)\"",
+  "if errorlevel 1 goto oldnode",
+  "if exist \"%TARGET%\\server.js\" choice /C YN /M \"Update program files and preserve hospital records\"",
+  "if errorlevel 2 goto cancelled",
+  "robocopy \"%~dp0HOSPITAL\" \"%TARGET%\" /E /NFL /NDL /NJH /NJS /NP /XF slotly.db slotly.db-wal slotly.db-shm slotly.db-journal >nul",
+  "if errorlevel 8 goto copyfail",
+  "echo Installed. Existing database files were preserved.",
+  "echo First start creates one administrator on an empty database.",
+  "echo No demo database or public demo password is shipped.",
+  "echo The application listens on 127.0.0.1 only.",
+  "choice /C YN /M \"Start the hospital now\"",
+  "if errorlevel 2 goto done",
+  "cd /d \"%TARGET%\"",
+  "call \"%TARGET%\\START-HOSPITAL.bat\"",
+  "goto done",
+  ":nonode",
+  "echo Node.js 22 or newer is required. Install it from TOOLS and retry.",
+  "pause",
+  "exit /b 1",
+  ":oldnode",
+  "echo Node.js 22 or newer is required. Update Node.js and retry.",
+  "pause",
+  "exit /b 1",
+  ":copyfail",
+  "echo Could not copy files. Close open app windows and retry.",
+  "pause",
+  "exit /b 1",
+  ":cancelled",
+  "echo No changes were made.",
+  "pause",
+  "exit /b 0",
+  ":done",
+  "pause",
+  "exit /b 0"
+].join("\n");
 fs.writeFileSync(path.join(out, "START-HERE.bat"), startHere.replace(/\n/g, "\r\n"), "utf8");
 
 // the guide is a real file in the repo, so it can be edited without touching code
