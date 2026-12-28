@@ -23,6 +23,7 @@ export const HMS_API_RESOURCE_ROLES = {
   surgery: ["admin", "doctor", "nurse"],
   invoices: ["admin", "reception", "nurse"],
   medicines: ["admin", "pharmacist", "nurse"],
+  analytics: ["admin", "doctor"],
   settings: ["admin"],
   license: ["admin"],
 } as const satisfies Record<string, readonly HmsRole[]>;
