@@ -17,7 +17,7 @@ export default async function SurgeryPage() {
   const lang = await getLang();
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
   const surgeries = listSurgeries();
-  const patients = listPatients({ limit: 400 }).items;
+  const patients = listPatients({ limit: 400 }, user.role).items;
   const today = new Date().toISOString().slice(0, 10);
 
   return (
