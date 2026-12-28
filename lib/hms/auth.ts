@@ -14,6 +14,8 @@ export type HmsRole = "admin" | "doctor" | "pharmacist" | "lab" | "radiology" | 
  * Write operations may be narrower and must keep their own explicit guards.
  */
 export const HMS_API_RESOURCE_ROLES = {
+  patients: ["admin", "doctor", "pharmacist", "lab", "radiology", "nurse", "reception"],
+  alerts: ["admin", "doctor", "pharmacist", "lab", "radiology", "nurse", "reception"],
   appointments: ["admin", "doctor", "nurse", "reception"],
   encounters: ["admin", "doctor", "nurse", "reception"],
   prescriptions: ["admin", "doctor", "pharmacist", "nurse"],
