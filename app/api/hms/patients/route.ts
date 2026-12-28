@@ -4,10 +4,10 @@ import { hAudit, hNow, hRun, hUid, hmsReady, hGet } from "@/lib/hms/db";
 import { listPatients } from "@/lib/hms/queries";
 
 export const GET = route(async (req) => {
-  await requireHmsApi();
+  const user = await requireHmsApi();
   hmsReady();
   const p = qp(req);
-  return json(listPatients({ q: p.get("q") ?? undefined, sort: p.get("sort") ?? undefined, limit: p.get("limit") ? Number(p.get("limit")) : undefined }));
+  return json(listPatients({ q: p.get("q") ?? undefined, sort: p.get("sort") ?? undefined, limit: p.get("limit") ? Number(p.get("limit")) : undefined }, user.role));
 });
 
 export const POST = route(async (req) => {
