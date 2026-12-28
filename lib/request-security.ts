@@ -14,7 +14,8 @@ export function isSameOriginMutation(req: Request): boolean {
 }
 
 export function demoActionsEnabled(): boolean {
-  return process.env.AYBEK_ENABLE_DEMO_ACTIONS === "1";
+  return process.env.AYBEK_ENABLE_DEMO_ACTIONS === "1" &&
+    process.env.AYBEK_ENABLE_DEMO_SEED === "1";
 }
 
 export function safeReturnPath(value: string | null, fallback = "/dashboard"): string {
