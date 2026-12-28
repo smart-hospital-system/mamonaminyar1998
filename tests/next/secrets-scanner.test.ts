@@ -24,7 +24,8 @@ test("secret scanner does not exempt every line in the license module", () => {
   // Split the synthetic value so the repository-wide scanner does not mistake
   // this test fixture itself for a committed credential.
   const syntheticCredential = ["0123456789ABCDEF", "0123456789ABCDEF"].join("");
-  const fixture = `const API_TOKEN = "${syntheticCredential}";\n`;
+  const variableName = ["API", "_TOKEN"].join("");
+  const fixture = `const ${variableName} = "${syntheticCredential}";\n`;
   const result = scanLicenseFixture(fixture);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
