@@ -457,22 +457,28 @@ export function answer(question: string, lang: Lang, role?: HmsRole): AskAnswer 
   if (role && !canAskIntent(role, intent)) return deniedAskAnswer(lang);
 
   const ctx = { lang };
+  let result: AskAnswer;
   switch (intent) {
-    case "revenue": return revenue(ctx, question.toLowerCase().trim());
-    case "unpaid": return unpaid(ctx);
-    case "stock": return stock(ctx);
-    case "expiry": return expiry(ctx);
-    case "lab": return lab(ctx);
-    case "beds": return beds(ctx);
-    case "surgery": return surgery(ctx);
-    case "diagnoses": return diagnoses(ctx);
-    case "risk": return risk(ctx);
-    case "appointments": return appointments(ctx);
-    case "alerts": return alertsIntent(ctx);
-    case "patients": return patientsIntent(ctx);
-    case "drugs": return drugs(ctx);
-    case "summary": return summary(ctx);
+    case "revenue": result = revenue(ctx, question.toLowerCase().trim()); break;
+    case "unpaid": result = unpaid(ctx); break;
+    case "stock": result = stock(ctx); break;
+    case "expiry": result = expiry(ctx); break;
+    case "lab": result = lab(ctx); break;
+    case "beds": result = beds(ctx); break;
+    case "surgery": result = surgery(ctx); break;
+    case "diagnoses": result = diagnoses(ctx); break;
+    case "risk": result = risk(ctx); break;
+    case "appointments": result = appointments(ctx); break;
+    case "alerts": result = alertsIntent(ctx); break;
+    case "patients": result = patientsIntent(ctx); break;
+    case "drugs": result = drugs(ctx); break;
+    case "summary": result = summary(ctx); break;
+    default: return deniedAskAnswer(lang);
   }
+
+  return role
+    ? { ...result, followups: result.followups.filter((item) => canAskIntent(role, getAskIntent(item.q))) }
+    : result;
 }
 
 /** The chips shown on an empty Ask screen — the questions a hospital asks daily. */
