@@ -1,6 +1,6 @@
 
-if (process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || !process.argv.includes("--confirm-destroy")) {
-  console.error("Refused: destructive demo operation requires AYBEK_ENABLE_DEMO_ACTIONS=1 and --confirm-destroy. Stop the app and verify a backup first.");
+if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1" || process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || !process.argv.includes("--confirm-destroy")) {
+  console.error("Refused: synthetic demo reseeding requires AYBEK_ENABLE_DEMO_SEED=1, AYBEK_ENABLE_DEMO_ACTIONS=1 and --confirm-destroy. Never use on real patient data.");
   process.exit(1);
 }
 /**
@@ -29,4 +29,4 @@ const counts = {
 
 console.log(`✓ seeded in ${Date.now() - started}ms`);
 console.table(counts);
-console.log("\nSign in with mamon.aminyar650432@gmail.com / mamonaminyar");
+console.log("\nDisposable synthetic booking demo seeded. Do not reuse these demo accounts in a real hospital.");
