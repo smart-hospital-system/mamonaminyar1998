@@ -32,11 +32,14 @@ This is not an installation on the user's Windows computer, and the historical A
 
 ### Fresh isolated evaluation
 
-Requires Node **22.13+**. From the directory containing the root `package.json`:
+Requires Node **22.13+**. From the directory containing the root `package.json`, install the locked dependencies and provision one administrator on a new empty database:
 
 ```text
 npm ci
+npm run hms:bootstrap-admin
 ```
+
+The command asks for administrator name/email, creates one account with a unique random one-time password, and refuses any database containing existing records. Save the displayed password securely. For existing data without working administrator access, stop and use a reviewed recovery process; never reseed or replace the database.
 
 Create `.env.local` (not committed) and choose a NEW synthetic path, for example:
 
@@ -52,7 +55,7 @@ Then:
 npm run deploy
 ```
 
-The command initializes a synthetic demo only when the configured database is absent, rebuilds stale sources, and listens on `127.0.0.1` by default (this computer only). It does not overwrite an existing DB. Direct non-loopback binding is deliberately rejected by the deployment configuration. For hospital LAN access, keep Next.js on loopback and use a separately reviewed TLS reverse proxy with a trusted certificate; firewall rules must prevent clients from reaching the Next.js port directly. Published demo accounts must be deactivated before real patient data is entered. This repository does not yet provision or validate that reverse-proxy topology.
+The command requires an initialized hospital database, rebuilds stale sources, and listens on `127.0.0.1` by default (this computer only). It does not create, copy, or overwrite a database. Direct non-loopback binding is deliberately rejected by the deployment configuration. For hospital LAN access, keep Next.js on loopback and use a separately reviewed TLS reverse proxy with a trusted certificate; firewall rules must prevent clients from reaching the Next.js port directly. Demo fixtures require explicit `AYBEK_ENABLE_DEMO_SEED=1` and are for disposable databases only. The first-run admin flow does not create demo accounts or synthetic patient records. This repository does not yet provision or validate the reverse-proxy topology.
 
 Windows Next.js wizard: `aybek-hms\START-HERE.bat`. The helper finds the repository above its nested script location; an old installation on a guessed drive is not assumed. The Node database helper was tested, but native Windows/PowerShell execution was not available in this audit. Do not disable organization-wide execution policy to bypass an error.
 
@@ -65,7 +68,7 @@ node scripts/sqlite-maintenance.mjs backup --output backups/NEW-next-snapshot.db
 node scripts/sqlite-maintenance.mjs restore --source backups/NEW-next-snapshot.db --output .data/NEW-next-restored.db
 ```
 
-- Initializer preserves an existing file unopened; otherwise it creates only synthetic seed data.
+- Initializer preserves an existing file unopened; otherwise it creates one first administrator with a unique random password and no demo/patient seed.
 - Verifier is read-only. It does not initialize missing databases or treat empty clinical tables as corruption. It is a structural check, not clinical certification.
 - Backups use SQLite `VACUUM INTO` for a consistent copy including committed WAL writes, never separate live main/WAL/SHM copies. Existing outputs and sidecars are refused.
 - Restore creates a NEW verified DB, invalidates sessions in that copy only, and never changes the active path. Independently verify it, stop all server instances, then explicitly select the new `SLOTLY_DB_PATH` before restart.
@@ -73,7 +76,7 @@ node scripts/sqlite-maintenance.mjs restore --source backups/NEW-next-snapshot.d
 - Legacy Windows `05-build.ps1 -OfflineTarget` whole-folder export is disabled: it copied records, uploads and private secrets. The new repair source ZIP is not a replacement offline installer: runtimes and dependencies are not bundled. Runtime remains offline once dependencies are installed.
 - The Windows `07-backup.ps1`/`08-restore.ps1` wrappers use the same tested Node snapshot helper. A native Windows scheduled-task/restore drill is still required.
 
-Passwordless/reset demo APIs are OFF by default. `AYBEK_ENABLE_DEMO_ACTIONS=1` belongs only on a disposable synthetic instance; destructive CLI commands also require `--confirm-destroy`. Never use those tools on patient data. Google OAuth is not implemented; it does not grant a simulated owner session.
+Passwordless/reset demo APIs are OFF by default. Synthetic seed mode requires `AYBEK_ENABLE_DEMO_SEED=1`; passwordless/destructive demo actions additionally require `AYBEK_ENABLE_DEMO_ACTIONS=1` and destructive CLI commands require `--confirm-destroy`. Use these switches only on a disposable synthetic instance; never on patient data. Google OAuth is not implemented; it does not grant a simulated owner session.
 
 Unvalidated age-band drug examples are disabled by default. For isolated specialist teaching review only, the server flag is `AYBEK_ENABLE_TEACHING_REGIMENS=1`. Bulk teaching export additionally requires `--teaching-only --output-dir NEW_DIRECTORY`, refuses existing destinations and validates structure before writing. Neither a flag nor a passing rule screen authorizes patient treatment. Fixed drug counts, liquids, vials and injections are not universal requirements. Existing datasets were not regenerated.
 
