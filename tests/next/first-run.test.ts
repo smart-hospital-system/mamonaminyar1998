@@ -144,3 +144,17 @@ test("Windows first-install helper provisions a secure administrator instead of 
     } finally { db.close(); }
   } finally { fixture.cleanup(); }
 });
+
+test("offline-disc generator cannot ship the public demo DB or shared login credentials", () => {
+  const builder = readFileSync(join(process.cwd(), "scripts", "build-disc.mjs"), "utf8");
+  const template = readFileSync(join(process.cwd(), "scripts", "bootstrap-hms-admin-disc.template.mjs"), "utf8");
+
+  assert.match(builder, /bootstrap-hms-admin-disc[.]template[.]mjs/);
+  assert.match(builder, /JSON[.]stringify\(hmsSchemaSql\)/);
+  assert.match(builder, /slotly[.]db\(?:-wal|-shm|-journal\)/);
+  assert.doesNotMatch(builder, /copyFileSync\(demoDb/);
+  assert.doesNotMatch(builder, /doctor@aybek[.]hospital|mamonaminyar/);
+  assert.doesNotMatch(builder, /demoStats/);
+  assert.match(template, /DEACTIVATE-DEMO/);
+  assert.match(template, /crypto[.]randomBytes\(32\)/);
+});
