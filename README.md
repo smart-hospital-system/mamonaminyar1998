@@ -38,10 +38,10 @@ cd aybek-hospital
 npm ci
 ```
 
-Create or edit the local, git-ignored `.env.local` file and choose a **new** database path:
+Create or edit the local, git-ignored `.env.local` file and choose a **new, dedicated directory** for the database. The provisioning command creates restrictive folder permissions (NTFS ACL on Windows, `0700` on Unix):
 
 ```dotenv
-SLOTLY_DB_PATH=./data/aybak-hospital.sqlite3
+SLOTLY_DB_PATH=./.data/production/aybak-hospital.sqlite3
 SLOTLY_SKIP_SEED=1
 ```
 
