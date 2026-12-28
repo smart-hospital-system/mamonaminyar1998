@@ -1,4 +1,3 @@
-import { demoActionsEnabled } from "@/lib/request-security";
 import { Cross, HeartPulse, Pill, Scissors, ShieldCheck, Stethoscope } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getHmsUser } from "@/lib/hms/auth";
@@ -17,6 +16,7 @@ export default async function HmsLoginPage() {
   const lang = await getLang();
   const identity = getSection<Record<string, unknown>>("identity");
   const lic = licenseState();
+  const demoEnabled = getSection<Record<string, unknown>>("deployment").mode === "demo";
 
   const name = String(identity.name ?? "Aybek Ten-Bed Specialy Surgical Hospital");
   const local = String(identity.name_local ?? "شفاخانه ده بستر جراحی ایبک");
@@ -75,7 +75,7 @@ export default async function HmsLoginPage() {
 
       {/* form side */}
       <div className="flex items-center justify-center px-5 py-10" style={{ background: "var(--surface-2)" }}>
-        <LoginForm demoEnabled={demoActionsEnabled()} hospital={name} local={local} plan={lic.plan} status={lic.status} daysLeft={lic.daysLeft} lang={lang} />
+        <LoginForm demoEnabled={demoEnabled} hospital={name} local={local} plan={lic.plan} status={lic.status} daysLeft={lic.daysLeft} lang={lang} />
       </div>
     </div>
   );
