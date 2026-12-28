@@ -59,13 +59,13 @@ Windows Next.js wizard: `aybek-hms\START-HERE.bat`. The helper finds the reposit
 ### Explicit initialization, inspection and snapshots
 
 ```text
-node scripts/init-next-demo.mjs
+AYBEK_ENABLE_DEMO_SEED=1 node scripts/init-next-demo.mjs
 npm run hms:verify
 node scripts/sqlite-maintenance.mjs backup --output backups/NEW-next-snapshot.db
 node scripts/sqlite-maintenance.mjs restore --source backups/NEW-next-snapshot.db --output .data/NEW-next-restored.db
 ```
 
-- Initializer preserves an existing file unopened; otherwise it creates only synthetic seed data.
+- The Windows helper preserves an existing file unopened. It creates a synthetic database only when the demo seeding opt-in is explicitly set. Real installations must use `npm run hms:provision` with a new `SLOTLY_DB_PATH`; provisioning creates one administrator and no demo patient records.
 - Verifier is read-only. It does not initialize missing databases or treat empty clinical tables as corruption. It is a structural check, not clinical certification.
 - Backups use SQLite `VACUUM INTO` for a consistent copy including committed WAL writes, never separate live main/WAL/SHM copies. Existing outputs and sidecars are refused.
 - Restore creates a NEW verified DB, invalidates sessions in that copy only, and never changes the active path. Independently verify it, stop all server instances, then explicitly select the new `SLOTLY_DB_PATH` before restart.
@@ -73,7 +73,7 @@ node scripts/sqlite-maintenance.mjs restore --source backups/NEW-next-snapshot.d
 - Legacy Windows `05-build.ps1 -OfflineTarget` whole-folder export is disabled: it copied records, uploads and private secrets. The new repair source ZIP is not a replacement offline installer: runtimes and dependencies are not bundled. Runtime remains offline once dependencies are installed.
 - The Windows `07-backup.ps1`/`08-restore.ps1` wrappers use the same tested Node snapshot helper. A native Windows scheduled-task/restore drill is still required.
 
-Passwordless/reset demo APIs are OFF by default. `AYBEK_ENABLE_DEMO_ACTIONS=1` belongs only on a disposable synthetic instance; destructive CLI commands also require `--confirm-destroy`. Never use those tools on patient data. Google OAuth is not implemented; it does not grant a simulated owner session.
+Implicit demo seeding is OFF by default; production first-run provisioning is explicit and creates no synthetic clinical records. Passwordless/reset demo APIs are OFF by default. `AYBEK_ENABLE_DEMO_ACTIONS=1` belongs only on a disposable synthetic instance; destructive CLI commands also require `--confirm-destroy`. Never use those tools on patient data. Google OAuth is not implemented; it does not grant a simulated owner session.
 
 Unvalidated age-band drug examples are disabled by default. For isolated specialist teaching review only, the server flag is `AYBEK_ENABLE_TEACHING_REGIMENS=1`. Bulk teaching export additionally requires `--teaching-only --output-dir NEW_DIRECTORY`, refuses existing destinations and validates structure before writing. Neither a flag nor a passing rule screen authorizes patient treatment. Fixed drug counts, liquids, vials and injections are not universal requirements. Existing datasets were not regenerated.
 
