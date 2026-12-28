@@ -11,24 +11,63 @@ export type Patient = {
   insurance: string | null; notes: string | null; created_at: string;
 };
 
-export function listPatients(f: { q?: string; limit?: number; sort?: string } = {}) {
+export type PatientListRow = Patient & {
+  visits: number;
+  last_visit: string | null;
+  open_rx: number;
+};
+
+export function listPatients(f: { q?: string; limit?: number; sort?: string } = {}, role: HmsRole) {
+  const can = (section: HmsPatientChartSection) => canViewHmsPatientChartSection(role, section);
   const where: string[] = ["1=1"];
   const params: unknown[] = [];
   if (f.q) {
-    where.push("(p.name LIKE ? OR p.mrn LIKE ? OR p.phone LIKE ? OR p.email LIKE ?)");
+    const searchable = ["p.name", "p.mrn"];
+    if (can("contact")) searchable.push("p.phone", "p.email");
+    where.push(`(${searchable.map((field) => `${field} LIKE ?`).join(" OR ")})`);
     const like = `%${f.q}%`;
-    params.push(like, like, like, like);
+    params.push(...searchable.map(() => like));
   }
+
   const order =
-    f.sort === "name" ? "p.name ASC" : f.sort === "visits" ? "visits DESC" : "p.created_at DESC";
-  const rows = hAll<Patient & { visits: number; last_visit: string | null; open_rx: number }>(
-    `SELECT p.*, (SELECT COUNT(*) FROM hms_encounters e WHERE e.patient_id = p.id) AS visits,
-            (SELECT MAX(e.created_at) FROM hms_encounters e WHERE e.patient_id = p.id) AS last_visit,
-            (SELECT COUNT(*) FROM hms_prescriptions r WHERE r.patient_id = p.id AND r.status = 'pending') AS open_rx
-     FROM hms_patients p WHERE ${where.join(" AND ")} ORDER BY ${order} LIMIT ?`,
+    f.sort === "name" ? "p.name ASC" :
+    f.sort === "visits" && can("encounters") ? "visits DESC" :
+    "p.created_at DESC";
+
+  // Select only the fields this role is permitted to receive. Hidden values are
+  // returned as NULL, and hidden departmental aggregates are never queried.
+  const columns = [
+    "p.id", "p.mrn", "p.name", "p.gender", "p.dob", "p.created_at",
+    can("contact") ? "p.phone" : "NULL AS phone",
+    can("contact") ? "p.email" : "NULL AS email",
+    can("contact") ? "p.address" : "NULL AS address",
+    can("bloodGroup") ? "p.blood_group" : "NULL AS blood_group",
+    can("allergies") ? "p.allergies" : "NULL AS allergies",
+    can("chronic") ? "p.chronic" : "NULL AS chronic",
+    can("contact") ? "p.emergency_contact" : "NULL AS emergency_contact",
+    can("insurance") ? "p.insurance" : "NULL AS insurance",
+    can("notes") ? "p.notes" : "NULL AS notes",
+    can("encounters")
+      ? "(SELECT COUNT(*) FROM hms_encounters e WHERE e.patient_id = p.id) AS visits"
+      : "0 AS visits",
+    can("encounters")
+      ? "(SELECT MAX(e.created_at) FROM hms_encounters e WHERE e.patient_id = p.id) AS last_visit"
+      : "NULL AS last_visit",
+    can("prescriptions")
+      ? "(SELECT COUNT(*) FROM hms_prescriptions r WHERE r.patient_id = p.id AND r.status = 'pending') AS open_rx"
+      : "0 AS open_rx",
+  ];
+
+  const rows = hAll<PatientListRow>(
+    `SELECT ${columns.join(", ")}
+     FROM hms_patients p WHERE ${where.join(" AND ")}
+     ORDER BY ${order} LIMIT ?`,
     [...params, Math.min(f.limit ?? 100, 400)]
   );
-  const total = hGet<{ c: number }>(`SELECT COUNT(*) AS c FROM hms_patients p WHERE ${where.join(" AND ")}`, params);
+  const total = hGet<{ c: number }>(
+    `SELECT COUNT(*) AS c FROM hms_patients p WHERE ${where.join(" AND ")}`,
+    params
+  );
   return { items: rows, total: Number(total?.c ?? 0) };
 }
 
