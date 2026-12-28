@@ -1,5 +1,5 @@
 import { body, json, route } from "@/lib/api";
-import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
+import { requireHmsResourceApi } from "@/lib/hms/auth";
 import { hAudit, hRun } from "@/lib/hms/db";
 
 export const PATCH = route<{ id: string }>(async (req, { params }) => {
