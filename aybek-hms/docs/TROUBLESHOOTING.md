@@ -67,7 +67,7 @@ that it is instant. For a permanently fast hospital run
 
 ### The browser opens but shows “This site can't be reached”
 The server window has an error. Read the last 20 lines of that window — usually
-a missing database (`03-seed.ps1`) or missing packages (`02-install.ps1`).
+a missing database (production: `npm run hms:provision` on a NEW path; demo: explicit demo wizard) or missing packages (`02-install.ps1`).
 
 ### The ward tablet cannot reach the hospital
 1. Both devices must be on the same network (same Wi-Fi).
@@ -81,13 +81,14 @@ a missing database (`03-seed.ps1`) or missing packages (`02-install.ps1`).
 ## Signing in
 
 ### “Email or password is not correct”
-Demo accounts all use `mamonaminyar`. Check for a capital letter or a trailing
-space. Locked out completely? Reset the demo database with
-`03-seed.ps1 -Force` (this erases data — back up first).
+Demo accounts are available only in an explicitly marked synthetic demo database.
+For a real installation, use the administrator credentials created with
+`npm run hms:provision`. Do not run demo seed/reset tools to recover a production account;
+use the reviewed account-recovery procedure and a verified backup.
 
 ### Signed in, but the sidebar is almost empty
 That is the role. Reception cannot see the theatre. Sign in as
-`doctor@aybek.hospital` to see everything.
+the individually provisioned administrator account for full administrative access.
 
 ### Redirected to `/hms/login` in a loop
 Cookies are blocked for `localhost`. Allow cookies for this site, or use
