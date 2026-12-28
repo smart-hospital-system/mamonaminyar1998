@@ -21,8 +21,8 @@
  * no developer to run npm install. `next build` with `output: "standalone"` copies
  * the server plus only the modules it imports, so the disc works with a plain
  * Node.js install. The database that ships (HOSPITAL/data/demo-hospital.db) is a
- * copy of this machine's hospital including the current clinical catalogue, so
- * the first start needs no internet or seeding step.
+ * synthetic training fixture. Packaging rejects non-synthetic patient email
+ * addresses, active sessions and databases already marked as production.
  *
  * Everything is written fresh each run; nothing is appended to an old disc folder.
  */
@@ -103,6 +103,17 @@ try {
     patients: one("SELECT COUNT(*) AS c FROM hms_patients"),
     medicines: one("SELECT COUNT(*) AS c FROM hms_medicines"),
   };
+  const nonSyntheticPatientEmails = one("SELECT COUNT(*) AS c FROM hms_patients WHERE email IS NULL OR email NOT LIKE '%@example.af'");
+  const activeSessions = one("SELECT COUNT(*) AS c FROM hms_sessions");
+  const userCount = one("SELECT COUNT(*) AS c FROM hms_users");
+  const deploymentRow = db.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get();
+  const deployment = deploymentRow ? JSON.parse(deploymentRow.value) : {};
+  if (deployment.mode === "production") {
+    die("Refusing to package a database already marked as production.");
+  }
+  if (demoStats.patients !== 26 || nonSyntheticPatientEmails !== 0 || userCount !== 9 || activeSessions !== 0) {
+    die("Refusing to package an unverified hospital database. The disc source must contain exactly the synthetic demo fixture (26 patients with example.af emails, 9 demo users and no active sessions).");
+  }
   db.close();
 } catch (e) {
   die(`Could not read data/demo-hospital.db: ${e.message}`);
@@ -208,7 +219,8 @@ if not exist "data\\slotly.db" (
 echo.
 echo   Aybek Hospital is starting.
 echo   Open your browser at:  http://localhost:3000
-echo   Sign in: doctor@aybek.hospital / mamonaminyar
+echo   DEMO ONLY: use the demo-account panel on the login screen.
+echo   Never enter real patient records in this demonstration database.
 echo.
 echo   Keep this window open while the hospital is in use.
 echo   Close it (or press Ctrl+C) to stop.
@@ -313,7 +325,7 @@ where node >nul 2>nul
 if errorlevel 1 goto nonode
 for /f "delims=v." %%a in ('node -v') do set MAJOR=%%a
 if not defined MAJOR goto nonode
-if !MAJOR! LSS 20 goto oldnode
+if !MAJOR! LSS 22 goto oldnode
 echo   [1/4] Node.js is present.
 echo.
 
@@ -362,9 +374,9 @@ echo   Installed.
 echo.
 echo   Start it from the desktop shortcut, or from %TARGET%\\START-HOSPITAL.bat
 echo   then open  http://localhost:3000
-echo   Sign in:  doctor@aybek.hospital  /  mamonaminyar
+echo   DEMO ONLY: use the demo-account panel on the login screen.
+echo   Never enter real patient records in this demonstration database.
 echo.
-echo   Change that password in Settings on the first day.
 echo   Your records live in ONE file: %TARGET%\\data\\slotly.db
 echo ==========================================================================
 echo.
@@ -387,7 +399,7 @@ exit /b 1
 
 :oldnode
 echo.
-echo   [X] This computer has an old Node.js. Version 20 or newer is required.
+echo   [X] This computer has an old Node.js. Version 22.13 or newer is required.
 echo       Remove the old one, install the new one from TOOLS\\, run this file again.
 echo.
 pause
