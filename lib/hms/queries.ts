@@ -1,4 +1,6 @@
 import { hAll, hGet } from "./db";
+import type { HmsRole } from "./auth";
+import { canViewHmsPatientChartSection, type HmsPatientChartSection } from "./rbac";
 
 /* ------------------------------------------------------------------ patients */
 
@@ -34,30 +36,45 @@ export function getPatient(id: string) {
   return hGet<Patient>("SELECT * FROM hms_patients WHERE id = ?", [id]);
 }
 
-export function patientChart(id: string) {
+export function patientChart(id: string, role: HmsRole) {
+  const rawPatient = getPatient(id);
+  const can = (section: HmsPatientChartSection) => canViewHmsPatientChartSection(role, section);
+  const patient = rawPatient ? {
+    ...rawPatient,
+    phone: can("contact") ? rawPatient.phone : null,
+    email: can("contact") ? rawPatient.email : null,
+    address: can("contact") ? rawPatient.address : null,
+    emergency_contact: can("contact") ? rawPatient.emergency_contact : null,
+    blood_group: can("bloodGroup") ? rawPatient.blood_group : null,
+    allergies: can("allergies") ? rawPatient.allergies : null,
+    chronic: can("chronic") ? rawPatient.chronic : null,
+    insurance: can("insurance") ? rawPatient.insurance : null,
+    notes: can("notes") ? rawPatient.notes : null,
+  } : null;
+
   return {
-    patient: getPatient(id),
-    encounters: hAll(
+    patient,
+    encounters: can("encounters") ? hAll(
       `SELECT e.*, u.name AS doctor_name FROM hms_encounters e
        LEFT JOIN hms_users u ON u.id = e.doctor_id
        WHERE e.patient_id = ? ORDER BY e.created_at DESC LIMIT 20`,
       [id]
-    ),
-    prescriptions: hAll(
+    ) : [],
+    prescriptions: can("prescriptions") ? hAll(
       `SELECT r.*, u.name AS doctor_name FROM hms_prescriptions r
        LEFT JOIN hms_users u ON u.id = r.doctor_id
        WHERE r.patient_id = ? ORDER BY r.created_at DESC LIMIT 20`,
       [id]
-    ),
-    labs: hAll("SELECT * FROM hms_lab_orders WHERE patient_id = ? ORDER BY created_at DESC LIMIT 20", [id]),
-    imaging: hAll("SELECT * FROM hms_imaging_orders WHERE patient_id = ? ORDER BY created_at DESC LIMIT 20", [id]),
-    admissions: hAll(
+    ) : [],
+    labs: can("labs") ? hAll("SELECT * FROM hms_lab_orders WHERE patient_id = ? ORDER BY created_at DESC LIMIT 20", [id]) : [],
+    imaging: can("imaging") ? hAll("SELECT * FROM hms_imaging_orders WHERE patient_id = ? ORDER BY created_at DESC LIMIT 20", [id]) : [],
+    admissions: can("admissions") ? hAll(
       `SELECT a.*, b.label AS bed_label, b.ward FROM hms_admissions a
        LEFT JOIN hms_beds b ON b.id = a.bed_id WHERE a.patient_id = ? ORDER BY a.admitted_at DESC`,
       [id]
-    ),
-    invoices: hAll("SELECT * FROM hms_invoices WHERE patient_id = ? ORDER BY created_at DESC", [id]),
-    surgeries: hAll("SELECT * FROM hms_surgeries WHERE patient_id = ? ORDER BY scheduled_at DESC", [id]),
+    ) : [],
+    invoices: can("invoices") ? hAll("SELECT * FROM hms_invoices WHERE patient_id = ? ORDER BY created_at DESC", [id]) : [],
+    surgeries: can("surgeries") ? hAll("SELECT * FROM hms_surgeries WHERE patient_id = ? ORDER BY scheduled_at DESC", [id]) : [],
   };
 }
 
