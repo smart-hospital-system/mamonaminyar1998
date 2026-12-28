@@ -54,7 +54,7 @@ next; each is safe to re-run.
 |---|--------|--------------|------|
 | 01 | `install\01-setup.ps1` | Checks Windows, Node.js, npm, disk space and port 3000; creates `data\`, `logs\`, `backups\`; writes `.env.local`; confirms every core file is present | 1 min |
 | 02 | `install\02-install.ps1` | Installs the packages (`npm ci`). Add `-OfflineFrom "E:\AybekOffline\npm-cache"` for a machine without internet | 2–6 min |
-| 03 | `install\03-seed.ps1` | Builds the demonstration hospital (26 patients, 10 beds, 32 medicines, prescriptions, results, invoices) and verifies the record counts | 1 min |
+| 03 | `install\03-seed.ps1` | Demo-only: creates a synthetic hospital after explicit opt-in; never use for production patient records | 1 min |
 | 04 | `install\04-start.ps1` | Starts the server on port 3000 for this machine **and** the tablets on the ward, then opens the sign-in page | 20 s |
 | 05 | `install\05-build.ps1` | Type-checks, builds the production copy and (optionally) prepares the offline USB package with `-OfflineTarget "F:\AybekOffline"` | 2–4 min |
 | 06 | `install\06-shortcut.ps1` | Desktop shortcut, plus `-AutoStart` to start the hospital with Windows | 10 s |
@@ -98,7 +98,7 @@ Open <http://localhost:3000/hms/login>
 
 **Demo-only credentials:** the sign-in page shows the demo-account panel only when the database is explicitly marked as a synthetic demo. Never use these accounts for real patient records.
 
-Change the owner password before entering real patient data.
+Production installations create a unique administrator during `npm run hms:provision`; demo sign-in is available only for the marked synthetic demo.
 
 The hospital is the front door: opening `http://localhost:3000/` sends staff
 straight to `/hms` (or to the sign-in page if they are not signed in).
