@@ -22,7 +22,6 @@
  * the server plus only the modules it imports, so the disc works with a plain
  * Node.js install. No SQLite database, demo account or patient record is shipped.
  * The first start provisions one administrator with a unique random password.
- * the first start needs no internet or seeding step.
  *
  * Everything is written fresh each run; nothing is appended to an old disc folder.
  */
@@ -66,6 +65,21 @@ const hmsSource = fs.readFileSync(path.join(root, "lib", "hms", "db.ts"), "utf8"
 const schemaMatch = hmsSource.match(/const SCHEMA = \`([\s\S]*?)\`;\s*let ready = false;/);
 if (!schemaMatch || !schemaMatch[1].includes("CREATE TABLE IF NOT EXISTS hms_users")) {
   die("Could not extract the current HMS schema for the secure offline first-run helper.");
+}
+let catalogueStats;
+try {
+  const generated = JSON.parse(fs.readFileSync(path.join(root, "data", "disease-regimens.json"), "utf8"));
+  catalogueStats = {
+    conditions: Number(generated.totals?.diseases ?? 0),
+    chapters: Number(generated.totals?.chapters ?? 0),
+    prescriptions: Number(generated.totals?.prescriptionExamples ?? 0),
+    formulary: Number(generated.totals?.formularyMedicines ?? 0),
+  };
+  if (!catalogueStats.conditions || !catalogueStats.chapters || !catalogueStats.prescriptions || !catalogueStats.formulary) {
+    die("Generated catalogue metadata is incomplete. Run npm run hms:regimens first.");
+  }
+} catch (error) {
+  die(`Could not read the generated catalogue metadata: ${error.message}`);
 }
 const hmsSchemaSql = schemaMatch[1];
 ok(`catalogue metadata: ${catalogueStats.conditions} conditions · ${catalogueStats.prescriptions} synthetic examples described in JSON; no records will be shipped`);
@@ -353,33 +367,31 @@ for (const file of allFiles) {
 }
 
 const buildTime = new Date().toISOString().replace("T", " ").slice(0, 19);
-const manifestTxt = \`AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL
-Delivery disc v\${VERSION} — built \${buildTime} UTC
-
-CONTENTS                          FILES        SIZE
-\${Object.entries(byFolder)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([k, v]) => \`  \${k.padEnd(28)}\${String(v.files).padStart(6)}\${mb(v.bytes).padStart(13)}\`)
-  .join("\\n")}
-  \${"TOTAL".padEnd(28)}\${String(allFiles.length).padStart(6)}\${mb(totalBytes).padStart(13)}
-
-CLINICAL CATALOGUE REFERENCE
-  conditions in catalogue    \${catalogueStats.conditions}
-  chapters                   \${catalogueStats.chapters}
-  synthetic examples in JSON \${catalogueStats.prescriptions}
-  formulary reference        \${catalogueStats.formulary}
-
-DATA AND SECURITY
-  No hospital database, demo users, synthetic patients, or licence signing key
-  is shipped on this disc. First start provisions one administrator. Existing
-  databases are preserved. Direct LAN binding is disabled.
-
-VERIFY A COPY OF THIS DISC
-  Linux / macOS     sha256sum -c MANIFEST-SHA256
-  Windows           powershell -Command "Get-FileHash -Algorithm SHA256 <file>"
-
-This disc is not a medical device. Independent clinical validation remains required.
-\`;
+const manifestTxt = [
+  "AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL",
+  `Delivery disc v${VERSION} — built ${buildTime} UTC`,
+  "",
+  "CONTENTS                          FILES        SIZE",
+  ...Object.entries(byFolder).sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => `  ${k.padEnd(28)}${String(v.files).padStart(6)}${mb(v.bytes).padStart(13)}`),
+  `  ${"TOTAL".padEnd(28)}${String(allFiles.length).padStart(6)}${mb(totalBytes).padStart(13)}`,
+  "",
+  "CLINICAL CATALOGUE REFERENCE",
+  `  conditions in catalogue    ${catalogueStats.conditions}` ,
+  `  chapters                   ${catalogueStats.chapters}` ,
+  `  synthetic examples in JSON ${catalogueStats.prescriptions}` ,
+  `  formulary reference        ${catalogueStats.formulary}` ,
+  "",
+  "DATA AND SECURITY",
+  "  No hospital database, demo users, synthetic patients, or licence signing key",
+  "  is shipped on this disc. First start provisions one administrator. Existing",
+  "  databases are preserved. Direct LAN binding is disabled.",
+  "",
+  "VERIFY A COPY OF THIS DISC",
+  "  Linux / macOS     sha256sum -c MANIFEST-SHA256",
+  "  Windows           powershell -Command \"Get-FileHash -Algorithm SHA256 <file>\"",
+  "",
+  "This disc is not a medical device. Independent clinical validation remains required.",
+].join("\n");
 fs.writeFileSync(path.join(out, "MANIFEST.txt"), manifestTxt.replace(/\n/g, "\r\n"), "utf8");
 
 /* ------------------------------------------------------------- 7. summary */
