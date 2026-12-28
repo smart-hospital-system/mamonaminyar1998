@@ -134,7 +134,7 @@ const startBat = [
   "node server.js",
   "echo Hospital server stopped. Database: data\\slotly.db",
   "pause"
-].join("\\r\\n");
+].join("\r\n");
 fs.writeFileSync(path.join(hospital, "START-HOSPITAL.bat"), startBat, "utf8");
 
 const firstReadme = [
@@ -144,7 +144,7 @@ const firstReadme = [
   "",
   "INSTALL",
   "  1. Install Node.js 22 or newer if it is not already present.",
-  "  2. Copy the complete HOSPITAL folder to C:\\\\Aybek-Hospital.",
+  "  2. Copy the complete HOSPITAL folder to C:\\Aybek-Hospital.",
   "  3. Double-click START-HOSPITAL.bat.",
   "  4. On a new empty database, enter the first administrator name and email.",
   "  5. A unique random password is displayed once. Save it securely.",
@@ -163,7 +163,7 @@ const firstReadme = [
   "",
   "NOT A MEDICAL DEVICE",
   "  Independent clinical validation remains required."
-].join("\\r\\n");
+].join("\r\n");
 fs.writeFileSync(path.join(out, "README-FIRST-FA.txt"), firstReadme, "utf8");
 
 /* ------------------------------------------------------------ 2. root artefacts */
