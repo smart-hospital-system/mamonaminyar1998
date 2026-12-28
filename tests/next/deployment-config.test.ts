@@ -23,6 +23,6 @@ test("LAN binding remains an explicit administrator choice", () => {
 test("direct npm dev and start scripts also stay on loopback", () => {
   const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
 
-  assert.match(pkg.scripts.dev, /-H 127\\.0\\.0\\.1/);
-  assert.match(pkg.scripts.start, /-H 127\\.0\\.0\\.1/);
+  assert.match(pkg.scripts.dev, /-H 127[.]0[.]0[.]1/);
+  assert.match(pkg.scripts.start, /-H 127[.]0[.]0[.]1/);
 });
