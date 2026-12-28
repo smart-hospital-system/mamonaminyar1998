@@ -96,7 +96,7 @@ Open <http://localhost:3000/hms/login>
 | `nurse@aybek.hospital` | Nadia Sultani | nurse | inpatients, ward, dispensing |
 | `reception@aybek.hospital` | Reza Amiri | reception | registration, billing |
 
-**Password for every demonstration account: `mamonaminyar`**
+**Demo-only credentials:** the sign-in page shows the demo-account panel only when the database is explicitly marked as a synthetic demo. Never use these accounts for real patient records.
 
 Change the owner password before entering real patient data.
 
@@ -104,7 +104,7 @@ The hospital is the front door: opening `http://localhost:3000/` sends staff
 straight to `/hms` (or to the sign-in page if they are not signed in).
 
 The salon booking workspace from the earlier project is untouched and still
-available at `/login` with `mamon.aminyar650432@gmail.com` / `mamonaminyar`.
+available at `/login` as a separate legacy booking workspace; it is not the hospital clinical database.
 
 ---
 
