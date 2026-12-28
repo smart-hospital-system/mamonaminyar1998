@@ -40,7 +40,7 @@ npm run deploy
 **Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` reads `.env.local`,
 validates the port/path, preserves an existing database, installs a synthetic demonstration copy
 only if the target is absent, rebuilds missing/stale application sources, and serves on
-`127.0.0.1:3000` (this computer only). To use the hospital LAN, explicitly set `AYBEK_HOST` to a trusted server address only after deactivating every published demo account, creating new staff accounts, configuring HTTPS, and restricting access with the firewall. The deploy command checks this requirement and refuses unsafe LAN exposure.
+`127.0.0.1:3000` (this computer only). Direct LAN binding is disabled. For LAN access, keep Next.js on loopback and place a reviewed TLS reverse proxy in front of it, with a trusted certificate and firewall rules that prevent direct access to the application port.
 Set `SLOTLY_DB_PATH` in `.env.local` to select a separate SQLite file; use an isolated demo first.
 
 Open <http://localhost:3000/hms/login> and sign in with `doctor@aybek.hospital` / `mamonaminyar`,
