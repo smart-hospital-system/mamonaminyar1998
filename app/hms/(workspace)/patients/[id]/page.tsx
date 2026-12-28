@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Panel, Pill as Tag, SectionTitle, Stat } from "@/components/hms/ui";
 import { PatientTimeline, SafetyStrip, type TimelineEvent } from "@/components/hms/timeline";
 import { requireHmsPage } from "@/lib/hms/auth";
+import { canViewHmsPatientChartSection, type HmsPatientChartSection } from "@/lib/hms/rbac";
+import { hAudit } from "@/lib/hms/db";
 import { age, dateShort, digitsOf, money, relTime } from "@/lib/hms/format";
 import { statusText, tx } from "@/lib/hms/i18n";
 import { getLang } from "@/lib/hms/lang-server";
@@ -24,9 +26,11 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   const lang = await getLang();
   const tr = (en: string, fa: string, vars?: Record<string, string | number>) => tx(lang, en, fa, vars);
   const { id } = await params;
-  const chart = patientChart(id);
+  const canView = (section: HmsPatientChartSection) => canViewHmsPatientChartSection(me.role, section);
+  const chart = patientChart(id, me.role);
   const p = chart.patient;
   if (!p) notFound();
+  hAudit(me, "viewed", "patient_chart", id, "Viewed role-filtered patient chart");
 
   const encounters = chart.encounters as Enc[];
   const prescriptions = chart.prescriptions as Rx[];
@@ -79,28 +83,28 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               {p.mrn} · {statusText(lang, String(p.gender ?? ""))} · {age(p.dob, lang)} · {p.phone ?? tr("no phone", "بدون تلفن")}
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1">
-              <Tag tone="brand">{p.blood_group ?? tr("blood group n/a", "گروه خون نامعلوم")}</Tag>
-              {p.allergies ? <Tag tone="bad">{tr("allergy", "حساسیت")}: {p.allergies}</Tag> : <Tag tone="good">{tr("no known allergy", "حساسیت شناخته‌شده ندارد")}</Tag>}
-              {p.chronic && <Tag tone="warn">{tr("chronic", "مزمن")}: {p.chronic}</Tag>}
-              {p.insurance && <Tag tone="neutral">{p.insurance}</Tag>}
+              {canView("bloodGroup") && <Tag tone="brand">{p.blood_group ?? tr("blood group n/a", "گروه خون نامعلوم")}</Tag>}
+              {canView("allergies") && (p.allergies ? <Tag tone="bad">{tr("allergy", "حساسیت")}: {p.allergies}</Tag> : <Tag tone="good">{tr("no known allergy", "حساسیت شناخته‌شده ندارد")}</Tag>)}
+              {canView("chronic") && p.chronic && <Tag tone="warn">{tr("chronic", "مزمن")}: {p.chronic}</Tag>}
+              {canView("insurance") && p.insurance && <Tag tone="neutral">{p.insurance}</Tag>}
             </div>
           </div>
           <div className="flex gap-1.5">
-            <Link href={`/hms/opd?patient=${p.id}`} className="hms-btn hms-btn-primary hms-btn-sm"><Stethoscope size={11} /> {tr("New encounter", "معاینهٔ جدید")}</Link>
-            <Link href="/hms/prescriptions" className="hms-btn hms-btn-sm"><Pill size={11} /> {tr("Prescriptions", "نسخه‌ها")}</Link>
+            {(me.role === "admin" || me.role === "doctor") && <Link href={`/hms/opd?patient=${p.id}`} className="hms-btn hms-btn-primary hms-btn-sm"><Stethoscope size={11} /> {tr("New encounter", "معاینهٔ جدید")}</Link>}
+            {canView("prescriptions") && <Link href="/hms/prescriptions" className="hms-btn hms-btn-sm"><Pill size={11} /> {tr("Prescriptions", "نسخه‌ها")}</Link>}
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label={tr("Encounters", "معاینات")} value={digitsOf(lang, encounters.length)} icon={<Stethoscope size={12} />} />
-          <Stat label={tr("Prescriptions", "نسخه‌ها")} value={digitsOf(lang, prescriptions.length)} icon={<Pill size={12} />} />
-          <Stat label={tr("Admissions", "بستر شدن‌ها")} value={digitsOf(lang, admissions.length)} icon={<CalendarDays size={12} />} />
-          <Stat label={tr("Balance", "باقی‌مانده")} value={money(outstanding, lang)} icon={<Receipt size={12} />} tone={outstanding > 0 ? "warn" : "good"} />
+          {canView("encounters") && <Stat label={tr("Encounters", "معاینات")} value={digitsOf(lang, encounters.length)} icon={<Stethoscope size={12} />} />}
+          {canView("prescriptions") && <Stat label={tr("Prescriptions", "نسخه‌ها")} value={digitsOf(lang, prescriptions.length)} icon={<Pill size={12} />} />}
+          {canView("admissions") && <Stat label={tr("Admissions", "بستر شدن‌ها")} value={digitsOf(lang, admissions.length)} icon={<CalendarDays size={12} />} />}
+          {canView("invoices") && <Stat label={tr("Balance", "باقی‌مانده")} value={money(outstanding, lang)} icon={<Receipt size={12} />} tone={outstanding > 0 ? "warn" : "good"} />}
         </div>
 
         <div className="mt-3 grid gap-2 text-[0.68rem] sm:grid-cols-3" style={{ color: "var(--hms-muted)" }}>
-          <p><span className="font-semibold" style={{ color: "var(--hms-text)" }}>{tr("Address", "آدرس")}</span><br />{p.address ?? "—"}</p>
-          <p><span className="font-semibold" style={{ color: "var(--hms-text)" }}>{tr("Emergency contact", "تماس اضطراری")}</span><br />{p.emergency_contact ?? "—"}</p>
+          {canView("contact") && <p><span className="font-semibold" style={{ color: "var(--hms-text)" }}>{tr("Address", "آدرس")}</span><br />{p.address ?? "—"}</p>}
+          {canView("contact") && <p><span className="font-semibold" style={{ color: "var(--hms-text)" }}>{tr("Emergency contact", "تماس اضطراری")}</span><br />{p.emergency_contact ?? "—"}</p>}
           <p><span className="font-semibold" style={{ color: "var(--hms-text)" }}>{tr("Registered", "ثبت‌شده")}</span><br />{dateShort(p.created_at, lang)} · {relTime(p.created_at, lang)}</p>
         </div>
         {p.notes && <p className="mt-2 rounded-lg p-2 text-[0.7rem]" style={{ background: "var(--hms-surface-2)" }}>{p.notes}</p>}
