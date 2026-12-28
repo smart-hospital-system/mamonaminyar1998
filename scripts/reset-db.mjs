@@ -1,6 +1,6 @@
 
-if (process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || !process.argv.includes("--confirm-destroy")) {
-  console.error("Refused: destructive demo operation requires AYBEK_ENABLE_DEMO_ACTIONS=1 and --confirm-destroy. Stop the app and verify a backup first.");
+if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1" || process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || !process.argv.includes("--confirm-destroy")) {
+  console.error("Refused: destructive synthetic demo reset requires AYBEK_ENABLE_DEMO_SEED=1, AYBEK_ENABLE_DEMO_ACTIONS=1 and --confirm-destroy.");
   process.exit(1);
 }
 import fs from "node:fs";
