@@ -177,7 +177,7 @@ export function hmsReady() {
       );
     }
     seedHms(db);
-    saveSettings("deployment", {
+    setDeploymentState({
       mode: "demo",
       seeded_at: hNow(),
       seeded_by: "explicit-demo-seed",
@@ -223,7 +223,7 @@ export function resetHmsData() {
     for (const t of tables) db.exec(`DROP TABLE IF EXISTS "${t.name}"`);
     db.exec(SCHEMA);
     seedHms(db);
-    saveSettings("deployment", {
+    setDeploymentState({
       mode: "demo",
       seeded_at: hNow(),
       seeded_by: "explicit-demo-reset",
@@ -341,7 +341,20 @@ export function getSection<T extends Record<string, unknown>>(section: string): 
   return (getSettings()[section] ?? {}) as T;
 }
 
+function setDeploymentState(values: Record<string, unknown>) {
+  const current = getSection<Record<string, unknown>>("deployment");
+  const merged = { ...current, ...values };
+  hRun(
+    "INSERT INTO hms_settings (section, value, updated_at) VALUES (?,?,?) ON CONFLICT(section) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+    ["deployment", JSON.stringify(merged), hNow()]
+  );
+  return merged;
+}
+
 export function saveSettings(section: string, values: Record<string, unknown>) {
+  if (section === "deployment") {
+    throw new Error("Deployment classification is managed by the installation workflow and cannot be changed through the settings API.");
+  }
   const current = getSettings()[section] ?? {};
   const merged = { ...current, ...values };
   hRun(
