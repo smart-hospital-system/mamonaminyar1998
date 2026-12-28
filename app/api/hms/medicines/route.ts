@@ -1,5 +1,5 @@
 import { json, qp, route } from "@/lib/api";
-import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
+import { requireHmsResourceApi } from "@/lib/hms/auth";
 import { hmsReady } from "@/lib/hms/db";
 import { listMedicines } from "@/lib/hms/queries";
 
