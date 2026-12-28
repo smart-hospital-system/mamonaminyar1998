@@ -9,8 +9,9 @@ build step and no internet connection involved: only Node.js has to be present.
 3. It copies the hospital to `C:\AybekHMS`, keeps any patient records that are
    already there, installs the demonstration hospital on a first install, and
    puts an **Aybek Hospital** shortcut on the desktop.
-4. Start it from that shortcut, then open <http://localhost:3000> and sign in as
-   `doctor@aybek.hospital` / `mamonaminyar`. Change the password the same day.
+4. Start it from that shortcut, then open <http://localhost:3000/hms/login> and
+   use the demo-account panel shown only for the marked synthetic demo database.
+   Never enter real patient information in this demonstration installation.
 
 ## Where things are
 
