@@ -19,6 +19,8 @@ const allRoles: readonly HmsRole[] = [
 ];
 
 const expected: Record<HmsApiResource, readonly HmsRole[]> = {
+  patients: ["admin", "doctor", "pharmacist", "lab", "radiology", "nurse", "reception"],
+  alerts: ["admin", "doctor", "pharmacist", "lab", "radiology", "nurse", "reception"],
   appointments: ["admin", "doctor", "nurse", "reception"],
   encounters: ["admin", "doctor", "nurse", "reception"],
   prescriptions: ["admin", "doctor", "pharmacist", "nurse"],
