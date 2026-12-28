@@ -7,13 +7,17 @@ import type { DatabaseSync } from "node:sqlite";
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ash-owner-provision-test-"));
 let db: DatabaseSync;
+const originalNodeEnv = process.env.NODE_ENV;
 let provisionHmsOwner: (db: DatabaseSync, input: { name: string; email: string; password: string }) => { id: string; name: string; email: string; role: "admin" };
 
 before(async () => {
   // Provisioning tests use only a temporary SQLite file.
+  process.env.NODE_ENV = "test";
   process.env.SLOTLY_DB_PATH = path.join(directory, "new-hospital.sqlite3");
   process.env.SLOTLY_SKIP_SEED = "1";
   delete process.env.AYBEK_ENABLE_DEMO_SEED;
+  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = originalNodeEnv;
 
   const dbModule = await import("../../lib/hms/db");
   const provisionModule = await import("../../lib/hms/provision");
