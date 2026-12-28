@@ -417,7 +417,7 @@ export function getAskIntent(question: string): AskIntent {
   if (has(q, "expir", "انقضا", "تاریخ")) return "expiry";
   if (has(q, "stock", "inventory", "out of", "reorder", "موجودی", "کم", "دواخانه")) return "stock";
   if (has(q, "lab", "laborator", "test result", "لابراتوار", "آزمایش", "نتیجه")) return "lab";
-  if (has(q, "bed", "ward", "admit", "بستر", "وارڈ", "بستری")) return "beds";
+  if (has(q, "ward", "admit", "بستر", "وارڈ", "بستری") || /\\bbed(s)?\\b/.test(q)) return "beds";
   if (has(q, "surg", "theatre", "operation", "عملیات", "جراح")) return "surgery";
   if (has(q, "no show", "no-show", "risk", "نیامدن", "خطر", "غیرحاضر")) return "risk";
   if (has(q, "appointment", "clinic today", "queue", "waiting", "وقت", "نوبت", "کلینیک")) return "appointments";
