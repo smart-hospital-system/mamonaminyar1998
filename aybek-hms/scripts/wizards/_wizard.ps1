@@ -1,6 +1,6 @@
 <#
   Shared engine for the department wizards.
-  Each wizard calls:  Invoke-DepartmentWizard -Name "Pharmacy" -Path "/hms/pharmacy" -Steps @( ... ) -Login "pharmacy@aybek.hospital"
+  Each wizard calls:  Invoke-DepartmentWizard -Name "Pharmacy" -Path "/hms/pharmacy" -Steps @( ... )
 #>
 
 function Invoke-DepartmentWizard {
@@ -8,8 +8,6 @@ function Invoke-DepartmentWizard {
         [Parameter(Mandatory)][string]$Name,
         [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string[]]$Steps,
-        [string]$Login = "doctor@aybek.hospital",
-        [string]$Password = "mamonaminyar",
         [int]$Port = 3000
     )
 
@@ -61,8 +59,8 @@ function Invoke-DepartmentWizard {
         $i++
     }
     Write-Host ""
-    Write-Host "  Sign in as : $Login" -ForegroundColor Yellow
-    Write-Host "  Password   : $Password" -ForegroundColor Yellow
+    Write-Host "  Sign in using the individual administrator or staff account created during provisioning." -ForegroundColor Yellow
+    Write-Host "  This wizard never displays or stores passwords." -ForegroundColor DarkGray
     Write-Host ""
 
     # 3. open the right screen
