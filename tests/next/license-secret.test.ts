@@ -8,16 +8,45 @@ const makeSecret = () =>
 test("uses an explicitly configured secret without reading or writing a local key", () => {
   let generated = false;
   let persisted = false;
+  const configured = makeSecret();
   const result = resolveLicenseSecret({
-    envSecret: "configured-test-secret",
+    envSecret: configured,
     storedSecret: null,
     createSecret: () => { generated = true; return makeSecret(); },
     persistSecret: () => { persisted = true; },
   });
 
-  assert.equal(result, "configured-test-secret");
+  assert.equal(result, configured);
   assert.equal(generated, false);
   assert.equal(persisted, false);
+});
+
+test("rejects a weak configured secret before generating or persisting anything", () => {
+  let generated = false;
+  assert.throws(
+    () => resolveLicenseSecret({
+      envSecret: "short",
+      storedSecret: null,
+      createSecret: () => { generated = true; return makeSecret(); },
+      persistSecret: () => assert.fail("a weak configured key must not be stored"),
+    }),
+    /at least 32 characters/i,
+  );
+  assert.equal(generated, false);
+});
+
+test("rejects a malformed persisted local secret without overwriting it", () => {
+  let generated = false;
+  assert.throws(
+    () => resolveLicenseSecret({
+      envSecret: "",
+      storedSecret: "damaged",
+      createSecret: () => { generated = true; return makeSecret(); },
+      persistSecret: () => assert.fail("a corrupt key must not be silently replaced"),
+    }),
+    /stored license signing secret is invalid/i,
+  );
+  assert.equal(generated, false);
 });
 
 test("reuses a previously persisted local secret", () => {
@@ -36,16 +65,17 @@ test("reuses a previously persisted local secret", () => {
 
 test("persists a new random secret before returning it", () => {
   const generated = makeSecret();
+  const canonicalPersisted = ["FEDCBA9876543210", "FEDCBA9876543210", "FEDCBA9876543210"].join("");
   let persisted = "";
   const result = resolveLicenseSecret({
     envSecret: "",
     storedSecret: null,
     createSecret: () => generated,
-    persistSecret: (value) => { persisted = value; return value; },
+    persistSecret: (value) => { persisted = value; return canonicalPersisted; },
   });
 
   assert.equal(persisted, generated);
-  assert.equal(result, generated);
+  assert.equal(result, canonicalPersisted);
 });
 
 test("fails closed when the generated signing secret cannot be persisted", () => {
