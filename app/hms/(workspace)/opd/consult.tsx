@@ -109,23 +109,13 @@ export function ConsultConsole({
   async function suggest() {
     if (!diagnosis.trim()) return setMsg({ tone: "bad", text: tx("Type a working diagnosis first — the assistant needs it to draft the note.", "اول تشخیص اولیه را بنویسید — دستیار برای نوشتن یادداشت به آن نیاز دارد.") });
     setBusy("note");
-    const [note, tpl, doses] = await Promise.all([
+    const [note, tpl] = await Promise.all([
       fetch("/api/hms/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "note", diagnosis, vitals: numbered }) }).then((r) => r.json()),
       fetch("/api/hms/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "template", diagnosis }) }).then((r) => r.json()),
-      fetch("/api/hms/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "doses", weight: 70, age: patient?.dob ? Number(age(patient.dob).replace("y", "")) : 30 }) }).then((r) => r.json()),
     ]);
     setSummary(`${note.result?.summary ?? ""}\n\n${(note.result?.plan ?? []).join("\n")}`.trim());
     setFollowUp(note.result?.followUp ?? "");
     setTemplate(tpl.suggested ?? 1);
-    if (doses.result?.length) {
-      setLines((ls) => {
-        const next = [...ls];
-        doses.result.slice(0, 2).forEach((d: { drug: string; dose: string; note: string }, i: number) => {
-          if (next[i] && !next[i].drug) next[i] = { ...next[i], drug: next[i].drug || d.drug, dosage: d.dose, instructions: d.note, frequency: "As directed", duration: "5 days" };
-        });
-        return next;
-      });
-    }
     setBusy(null);
     setMsg({ tone: "ok", text: tx("Drafted from the diagnosis. Suggested print design: {tpl}.", "از روی تشخیص نوشته شد. طرح چاپ پیشنهادی: {tpl}.", { tpl: templates.find((t) => t.id === tpl.suggested)?.name ?? `${tx("template", "طرح")} ${digitsOf(lang, tpl.suggested)}` }) });
   }
