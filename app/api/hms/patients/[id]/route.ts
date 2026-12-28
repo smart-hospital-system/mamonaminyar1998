@@ -4,10 +4,11 @@ import { hAudit, hRun } from "@/lib/hms/db";
 import { patientChart } from "@/lib/hms/queries";
 
 export const GET = route<{ id: string }>(async (_req, { params }) => {
-  await requireHmsApi();
+  const user = await requireHmsApi();
   const { id } = await params;
-  const chart = patientChart(id);
+  const chart = patientChart(id, user.role);
   if (!chart.patient) return json({ error: "Patient not found" }, 404);
+  hAudit(user, "viewed", "patient_chart", id, "Viewed role-filtered patient chart via API");
   return json(chart);
 });
 
