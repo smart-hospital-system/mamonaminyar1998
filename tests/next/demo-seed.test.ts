@@ -51,6 +51,15 @@ test("published demo credentials and destructive reset are blocked on production
   assert.equal(isUnsafeDefaultDemoCredential(demoAdmin), true);
 
   const patientCount = Number(db.prepare("SELECT COUNT(*) AS n FROM hms_patients").get()!.n);
+  const marker = db.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get() as { value: string };
+  const deployment = JSON.parse(marker.value) as Record<string, unknown>;
+  db.prepare("UPDATE hms_settings SET value=?, updated_at=? WHERE section='deployment'")
+    .run(JSON.stringify({ ...deployment, mode: "production" }), new Date().toISOString());
+  assert.throws(
+    () => saveSettings("deployment", { mode: "demo" }),
+    /cannot be changed through the settings API/i,
+  );
+
   process.env.AYBEK_ENABLE_DEMO_ACTIONS = "1";
   assert.throws(
     () => resetHmsData(),
@@ -58,6 +67,7 @@ test("published demo credentials and destructive reset are blocked on production
   );
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM hms_users").get()!.n), 9);
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM hms_patients").get()!.n), patientCount);
-  saveSettings("deployment", { mode: "demo" });
+  db.prepare("UPDATE hms_settings SET value=?, updated_at=? WHERE section='deployment'")
+    .run(JSON.stringify({ ...deployment, mode: "demo" }), new Date().toISOString());
   delete process.env.AYBEK_ENABLE_DEMO_ACTIONS;
 });
