@@ -8,13 +8,14 @@
  * data silently:
  *
  *   1. check the Node version the app needs
- *   2. lay down the demo hospital if there is no database yet
+ *   2. require an explicit choice between a new production database and a synthetic demo
  *   3. build only when the build is missing or older than the source
  *   4. start Next.js on loopback only; LAN access requires a separately reviewed TLS reverse proxy
  *
  * Nothing here is destructive: an existing database is never overwritten.
  */
 import { spawn, spawnSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import nextEnv from "@next/env";
@@ -26,6 +27,8 @@ loadEnvConfig(root);
 // Next.js telemetry is on by default and phones home on every build; on a
 // hospital machine with no internet that is a pointless delay.
 process.env.NEXT_TELEMETRY_DISABLED = process.env.NEXT_TELEMETRY_DISABLED ?? "1";
+// Hospital runtime must never populate the legacy booking workspace with demo data.
+process.env.SLOTLY_SKIP_SEED = process.env.SLOTLY_SKIP_SEED ?? "1";
 
 
 const log = (msg) => console.log(`\x1b[36m[deploy]\x1b[0m ${msg}`);
@@ -56,13 +59,32 @@ if (fs.existsSync(dbPath)) {
     .filter((p) => fs.existsSync(p))
     .reduce((sum, p) => sum + fs.statSync(p).size, 0);
   log(`Database found (${(bytes / 1024 / 1024).toFixed(1)} MB on disk) — keeping the existing hospital records.`);
-} else if (fs.existsSync(demoPath)) {
+} else if (fs.existsSync(demoPath) && process.env.AYBEK_ENABLE_DEMO_SEED === "1") {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   fs.copyFileSync(demoPath, dbPath, fs.constants.COPYFILE_EXCL);
   fs.chmodSync(dbPath, 0o600);
-  log("No database yet — installed the demonstration hospital that ships with the source.");
+  try {
+    const demoDb = new DatabaseSync(dbPath);
+    try {
+      const table = demoDb.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hms_settings'").get();
+      if (!table) throw new Error("The shipped database has no hospital settings table.");
+      const row = demoDb.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get() as { value: string } | undefined;
+      const previous = row ? JSON.parse(row.value) as Record<string, unknown> : {};
+      if (previous.mode === "production") throw new Error("Refusing to reclassify a production database as demo.");
+      demoDb.prepare("INSERT INTO hms_settings (section,value,updated_at) VALUES ('deployment',?,?) ON CONFLICT(section) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+        .run(JSON.stringify({ ...previous, mode: "demo", seeded_by: "explicit-bundled-demo-copy", demo_seed_enabled: true }), new Date().toISOString());
+    } finally {
+      demoDb.close();
+    }
+  } catch {
+    fs.rmSync(dbPath, { force: true });
+    fail("The synthetic demo database could not be marked safely. The new copy was removed; existing databases were not changed.");
+  }
+  log("Explicit opt-in: copied and marked the bundled synthetic demonstration database. Never enter real patient records here.");
+} else if (fs.existsSync(demoPath)) {
+  fail("No database configured. Automatic demo installation is disabled. For a real hospital, set a NEW SLOTLY_DB_PATH and run npm run hms:provision; for isolated evaluation only, set AYBEK_ENABLE_DEMO_SEED=1 in .env.local.");
 } else {
-  warn("No database and no demo copy found. The first request will create and seed an empty hospital.");
+  fail("No database found. For a real hospital, configure a NEW SLOTLY_DB_PATH and run npm run hms:provision; the application will not create demo data implicitly.");
 }
 
 /* ------------------------------------------------- 2b. clinical catalogue rows */
@@ -113,7 +135,7 @@ if (needBuild) {
 
 /* -------------------------------------------------------------------- 4. serve */
 log(`Starting on http://localhost:${PORT} (local to this computer; direct LAN binding is disabled. Use a reviewed TLS reverse proxy for network access).`);
-warn("Synthetic demo accounts have published credentials. Change them before any real records; do not expose an unchanged demo to the internet.");
+warn("Development software only. Do not enter real patient records before security, clinical and operational validation is complete.");
 
 const child = spawn("npx", ["next", "start", "-H", HOST, "-p", PORT], {
   cwd: root,
