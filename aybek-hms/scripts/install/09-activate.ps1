@@ -84,7 +84,7 @@ try {
     }
 } catch {
     Write-Warn "The request needs an administrator session."
-    Write-Info "Sign in at http://localhost:3000/hms/login as doctor@aybek.hospital, then open /hms/activate and paste the serial there."
+    Write-Info "Sign in at http://localhost:3000/hms/login using the administrator account created during first-run provisioning, then open /hms/activate and paste the serial there."
     Write-Info "That page shows the same result with a clear message."
 }
 
