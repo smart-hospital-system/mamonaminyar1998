@@ -32,7 +32,7 @@ const NAV: { title: string; items: { href: string; label: string; icon: typeof L
     title: "nav.command",
     items: [
       { href: "/hms/start", label: "nav.start", icon: Compass },
-      { href: "/hms", label: "nav.dashboard", icon: LayoutDashboard },
+      { href: "/hms", label: "nav.dashboard", icon: LayoutDashboard, roles: ["admin", "doctor"] },
       { href: "/hms/ask", label: "nav.ask", icon: Sparkles },
       { href: "/hms/opd", label: "nav.opd", icon: Stethoscope, roles: ["admin", "doctor", "nurse", "reception"] },
       { href: "/hms/patients", label: "nav.patients", icon: Users },
