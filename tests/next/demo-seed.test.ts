@@ -15,7 +15,7 @@ let isUnsafeDefaultDemoCredential: (user: { id: string; password_hash: string })
 
 before(async () => {
   // All database operations are isolated from the tracked demo and user databases.
-  process.env.NODE_ENV = "test";
+  Reflect.set(process.env, "NODE_ENV", "test");
   process.env.SLOTLY_DB_PATH = path.join(directory, "synthetic-only.db");
   process.env.SLOTLY_SKIP_SEED = "1";
   delete process.env.AYBEK_ENABLE_DEMO_SEED;
@@ -38,14 +38,14 @@ after(() => {
   delete process.env.SLOTLY_SKIP_SEED;
   delete process.env.AYBEK_ENABLE_DEMO_SEED;
   delete process.env.AYBEK_ENABLE_DEMO_ACTIONS;
-  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
-  else process.env.NODE_ENV = originalNodeEnv;
+  if (originalNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+  else Reflect.set(process.env, "NODE_ENV", originalNodeEnv);
 });
 
 test("an empty hospital database refuses implicit demo users and patient records", () => {
   assert.throws(() => hmsReady(), /demo seeding is disabled/i);
   const oldNodeEnv = process.env.NODE_ENV;
-  process.env.NODE_ENV = "production";
+  Reflect.set(process.env, "NODE_ENV", "production");
   process.env.AYBEK_ENABLE_DEMO_SEED = "1";
   assert.throws(() => hmsReady(), /disabled in production/i);
   if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
