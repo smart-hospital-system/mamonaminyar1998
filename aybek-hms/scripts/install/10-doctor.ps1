@@ -6,8 +6,8 @@
   Runs 14 checks: Node version, packages, database integrity, record counts,
   settings, licence state, port availability, write permissions, disk space,
   firewall hint, log size, build presence, template count and time zone.
-  Add -Fix to attempt safe automatic repairs (reinstall packages, rebuild the
-  database when it is unreadable, clear stale build cache).
+  Add -Fix to attempt safe non-clinical repairs (reinstall packages, rebuild
+  application assets). It never creates, resets, migrates or replaces databases.
 
 .EXAMPLE
   .\scripts\install\10-doctor.ps1
@@ -57,7 +57,7 @@ Test-Result "Production build" $buildId $(if ($buildId) { "present" } else { "no
 # 5 database file
 $db = Join-Path $root "data\slotly.db"
 $dbExists = Test-Path -LiteralPath $db
-Test-Result "Database file" $dbExists $(if ($dbExists) { "$([math]::Round((Get-Item $db).Length/1MB,2)) MB" } else { "missing" }) "run 03-seed.ps1"
+Test-Result "Database file" $dbExists $(if ($dbExists) { "$([math]::Round((Get-Item $db).Length/1MB,2)) MB" } else { "missing" }) "for a NEW production database run npm run hms:provision; demo seed is separate"
 
 # 6 record counts + integrity
 if ($dbExists) {
@@ -118,7 +118,7 @@ Test-Result "Time zone" $true $tz ""
 
 Write-Banner "RESULT"
 if ($problems.Count -eq 0) {
-    Write-Ok "Everything checks out. The hospital is ready."
+    Write-Ok "The diagnostic checks passed. This is not a clinical or production readiness certificate."
 } else {
     Write-Warn "$($problems.Count) item(s) need attention: $($problems -join ', ')"
     if ($Fix) {
@@ -126,7 +126,7 @@ if ($problems.Count -eq 0) {
         if ($problems -contains "Packages") { & npm install --no-audit --no-fund }
         if ($problems -contains "Folder permissions") { Write-Info "Move the whole folder to E:\ or D:\ and run the script again." }
         if ($problems -contains "Database file" -or $problems -contains "Record integrity") {
-            if (Confirm-Action "Rebuild the demonstration database? Entered demo data will be replaced.") { & .\scripts\install\03-seed.ps1 -Force }
+            Write-Warn "Database creation, migration and repair are not automatic diagnostics actions. Preserve the existing database and use the reviewed backup/restore or first-run provisioning procedure on a NEW path."
         }
         if ($problems -contains "Production build") { & npm run build }
         Write-Ok "Repair pass finished - run the doctor again to confirm."
