@@ -3,7 +3,7 @@ import { requireHmsApi } from "@/lib/hms/auth";
 import { hmsReady } from "@/lib/hms/db";
 import {
   departmentLoad, draftNote, forecastOpd, generateFollowUps, insights, noShowRisk,
-  parseLabResult, screenPrescription, suggestDoses, suggestTemplate, triage,
+  parseLabResult, screenPrescription, suggestTemplate, triage,
   type RxLine, type Vitals,
 } from "@/lib/hms/ai";
 import { getSettings } from "@/lib/hms/db";
@@ -16,8 +16,6 @@ export const POST = route(async (req) => {
     lines?: RxLine[];
     allergies?: string | null;
     vitals?: Vitals;
-    weight?: number;
-    age?: number;
     diagnosis?: string;
     text?: string;
     days?: number;
@@ -31,11 +29,10 @@ export const POST = route(async (req) => {
       return json({ result: triage(p.vitals ?? {}) });
     case "doses":
       await requireHmsApi(["admin", "doctor", "pharmacist"]);
-      if (typeof p.weight !== "number" || !Number.isFinite(p.weight) || p.weight <= 0 || p.weight > 500 ||
-          typeof p.age !== "number" || !Number.isFinite(p.age) || p.age < 0 || p.age > 120) {
-        return json({ error: "Provide measured weight (kg) and age; no default patient measurements are assumed." }, 422);
-      }
-      return json({ result: suggestDoses(p.weight, p.age), unvalidated: true, requires_clinician_review: true });
+      return json({
+        error: "Dose suggestions are disabled until verified measured observations are recorded against the patient encounter.",
+        disabled: true,
+      }, 409);
     case "note":
       return json({ result: draftNote(p.diagnosis ?? "", p.vitals) });
     case "template": {
