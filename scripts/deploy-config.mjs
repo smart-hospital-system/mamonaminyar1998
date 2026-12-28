@@ -1,5 +1,46 @@
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+
+const DEMO_ACCOUNT_IDS = [
+  "usr_admin", "usr_arash", "usr_evelyn", "usr_yusuf", "usr_laila",
+  "usr_zahra", "usr_samir", "usr_nadia", "usr_reza",
+];
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "::1", "localhost"]);
+
+ /**
+  * Refuse a non-loopback bind while any published synthetic demo account remains active.
+  * The database is opened read-only; this check never changes hospital records.
+  */
+export function assertSafeNetworkBinding(host, databasePath) {
+  const normalizedHost = String(host ?? "").trim().toLowerCase();
+  if (LOOPBACK_HOSTS.has(normalizedHost)) return;
+
+  let db;
+  try {
+    db = new DatabaseSync(databasePath, { readOnly: true });
+    const userTable = db.prepare(
+      "SELECT 1 AS found FROM sqlite_master WHERE type='table' AND name='hms_users'"
+    ).get();
+    if (!userTable) {
+      throw new Error("LAN access refused: the hospital user table is not initialized. Start locally and review the accounts first.");
+    }
+
+    const placeholders = DEMO_ACCOUNT_IDS.map(() => "?").join(",");
+    const activeDemo = db.prepare(
+      `SELECT 1 AS active FROM hms_users WHERE id IN (${placeholders}) AND active = 1 LIMIT 1`
+    ).get(...DEMO_ACCOUNT_IDS);
+    if (activeDemo) {
+      throw new Error("LAN access refused: published demo accounts are still active. Deactivate every demo account and create real staff accounts before enabling LAN access.");
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("LAN access refused:")) throw error;
+    throw new Error("LAN access refused: the hospital account database could not be inspected safely. Use loopback and review the database first.");
+  } finally {
+    db?.close();
+  }
+}
 
 export function deploymentConfig(root, env, version = process.versions.node) {
   const [major, minor] = version.split(".").map(Number);
