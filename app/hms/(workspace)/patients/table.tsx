@@ -160,18 +160,18 @@ export function PatientsTable({ rows, autoOpen, access }: { rows: Row[]; autoOpe
                 </select>
               </Field>
               <Field label={tx("Date of birth", "تاریخ تولد")}><input className="hms-input" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} /></Field>
-              <Field label={tx("Phone", "تلفن")}><input className="hms-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+93 70 000 0000" /></Field>
-              <Field label={tx("Blood group", "گروه خون")}>
+              {access.contact && <Field label={tx("Phone", "تلفن")}><input className="hms-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+93 70 000 0000" /></Field>}
+              {access.bloodGroup && <Field label={tx("Blood group", "گروه خون")}>
                 <select className="hms-input" value={form.blood_group} onChange={(e) => setForm({ ...form, blood_group: e.target.value })}>
                   <option value="">{tx("Unknown", "نامعلوم")}</option>
                   {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((g) => <option key={g}>{g}</option>)}
                 </select>
-              </Field>
-              <Field label={tx("Allergies", "حساسیت")} hint={tx("Type “None” if the patient has no known allergies.", "اگر مریض حساسیت شناخته‌شده ندارد «None» بنویسید.")}><input className="hms-input" value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="Penicillin, latex…" /></Field>
-              <Field label={tx("Insurance / payer", "بیمه / پرداخت‌کننده")}><input className="hms-input" value={form.insurance} onChange={(e) => setForm({ ...form, insurance: e.target.value })} /></Field>
-              <Field label={tx("Chronic conditions", "بیماری‌های مزمن")}><input className="hms-input" value={form.chronic} onChange={(e) => setForm({ ...form, chronic: e.target.value })} placeholder="Diabetes, hypertension…" /></Field>
-              <Field label={tx("Emergency contact", "تماس اضطراری")}><input className="hms-input" value={form.emergency_contact} onChange={(e) => setForm({ ...form, emergency_contact: e.target.value })} /></Field>
-              <Field label={tx("Address", "آدرس")} className="sm:col-span-2"><input className="hms-input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
+              </Field>}
+              {access.allergies && <Field label={tx("Allergies", "حساسیت")} hint={tx("Type “None” if the patient has no known allergies.", "اگر مریض حساسیت شناخته‌شده ندارد «None» بنویسید.")}><input className="hms-input" value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="Penicillin, latex…" /></Field>}
+              {access.insurance && <Field label={tx("Insurance / payer", "بیمه / پرداخت‌کننده")}><input className="hms-input" value={form.insurance} onChange={(e) => setForm({ ...form, insurance: e.target.value })} /></Field>}
+              {access.chronic && <Field label={tx("Chronic conditions", "بیماری‌های مزمن")}><input className="hms-input" value={form.chronic} onChange={(e) => setForm({ ...form, chronic: e.target.value })} placeholder="Diabetes, hypertension…" /></Field>}
+              {access.contact && <Field label={tx("Emergency contact", "تماس اضطراری")}><input className="hms-input" value={form.emergency_contact} onChange={(e) => setForm({ ...form, emergency_contact: e.target.value })} /></Field>}
+              {access.contact && <Field label={tx("Address", "آدرس")} className="sm:col-span-2"><input className="hms-input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>}
             </div>
             {error && <p className="mt-2 rounded-md px-2 py-1.5 text-[0.7rem]" style={{ background: "#fee2e2", color: "#991b1b" }}>{error}</p>}
             <div className="mt-3 flex justify-end gap-1.5">
