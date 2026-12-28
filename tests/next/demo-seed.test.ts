@@ -7,6 +7,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ash-explicit-demo-seed-"));
 let db: DatabaseSync;
+const originalNodeEnv = process.env.NODE_ENV;
 let hmsReady: () => DatabaseSync;
 let resetHmsData: () => number;
 let saveSettings: (section: string, values: Record<string, unknown>) => unknown;
@@ -14,6 +15,7 @@ let isUnsafeDefaultDemoCredential: (user: { id: string; password_hash: string })
 
 before(async () => {
   // All database operations are isolated from the tracked demo and user databases.
+  process.env.NODE_ENV = "test";
   process.env.SLOTLY_DB_PATH = path.join(directory, "synthetic-only.db");
   process.env.SLOTLY_SKIP_SEED = "1";
   delete process.env.AYBEK_ENABLE_DEMO_SEED;
@@ -36,6 +38,8 @@ after(() => {
   delete process.env.SLOTLY_SKIP_SEED;
   delete process.env.AYBEK_ENABLE_DEMO_SEED;
   delete process.env.AYBEK_ENABLE_DEMO_ACTIONS;
+  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = originalNodeEnv;
 });
 
 test("an empty hospital database refuses implicit demo users and patient records", () => {
