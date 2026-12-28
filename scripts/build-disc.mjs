@@ -239,7 +239,7 @@ const startHere = [
 ].join("\n");
 fs.writeFileSync(path.join(out, "START-HERE.bat"), startHere.replace(/\n/g, "\r\n"), "utf8");
 
-// the guide is a real file in the repo, so it can be edited without touching code
+// the end-user guide is a maintained file in the repo; internal handoff notes are not shipped
 fs.mkdirSync(path.join(out, "DOCS"), { recursive: true });
 const discInstallSource = path.join(root, "aybek-hms", "docs", "DISC-INSTALL.md");
 if (fs.existsSync(discInstallSource)) fs.copyFileSync(discInstallSource, path.join(out, "DOCS", "DISC-INSTALL.md"));
@@ -290,7 +290,7 @@ if (!fs.readdirSync(tools).some((f) => /node.*\.(msi|exe|zip)$/i.test(f))) {
 say("Copying the guides…");
 const docs = path.join(out, "DOCS");
 fs.mkdirSync(docs, { recursive: true });
-for (const name of ["README.md", "SESSION-HANDOFF.md", "ONE-CLICK-START.bat"]) {
+for (const name of ["README.md"]) {
   const from = path.join(root, "aybek-hms", name);
   if (fs.existsSync(from)) fs.copyFileSync(from, path.join(docs, name));
 }
