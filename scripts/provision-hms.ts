@@ -2,9 +2,47 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { scoreCode } from "../lib/hms/passwords";
+
+function preparePrivateDirectory(directory: string): void {
+  if (fs.existsSync(directory)) {
+    const stat = fs.lstatSync(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) {
+      throw new Error("The database directory must be a real directory, not a file or symbolic link.");
+    }
+    if (fs.readdirSync(directory).length > 0) {
+      throw new Error("The database directory is not empty. Choose a new, dedicated directory; existing files and backups will not be changed.");
+    }
+  } else {
+    fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+  }
+
+  if (process.platform === "win32") {
+    const username = process.env.USERNAME?.trim();
+    if (!username) throw new Error("The current Windows account could not be identified; cannot secure the database directory.");
+    const account = process.env.USERDOMAIN?.trim()
+      ? `${process.env.USERDOMAIN}\\${username}`
+      : username;
+
+    // The dedicated directory must not inherit read access from a shared parent.
+    // SYSTEM and local Administrators retain recovery access.
+    execFileSync("icacls", [
+      directory,
+      "/inheritance:r",
+      "/grant:r",
+      `${account}:(OI)(CI)F`,
+      "/grant",
+      "BUILTIN\\Administrators:(OI)(CI)F",
+      "/grant",
+      "NT AUTHORITY\\SYSTEM:(OI)(CI)F",
+    ], { stdio: "pipe" });
+  } else {
+    fs.chmodSync(directory, 0o700);
+  }
+}
 
 function readLine(prompt: string): Promise<string> {
   const rl = createInterface({ input: stdin, output: stdout });
@@ -76,7 +114,7 @@ async function main() {
     throw new Error("Password does not meet the hospital strength policy. Use at least 12 mixed characters, avoid common words and repeated sequences.");
   }
 
-  fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
+  preparePrivateDirectory(path.dirname(target));
   const fd = fs.openSync(target, "wx", 0o600);
   fs.closeSync(fd);
   let ownsNewFile = true;
@@ -101,7 +139,7 @@ async function main() {
     ownsNewFile = false;
     console.log(`Initial administrator provisioned: ${owner.email}`);
     console.log("Created a production-mode database with one administrator and no demo accounts or synthetic patient records.");
-    console.log("Protect the database, its adjacent license.key, and all backups with restrictive filesystem permissions.");
+    console.log("The database directory is private. The adjacent license.key inherits the same directory protection; protect all exported backups the same way.");
   } catch (error) {
     database?.close();
     if (ownsNewFile) {
