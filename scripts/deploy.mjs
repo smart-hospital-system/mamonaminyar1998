@@ -120,7 +120,7 @@ if (needBuild) {
 }
 
 /* -------------------------------------------------------------------- 4. serve */
-log(`Starting on http://localhost:${PORT}  (reachable from other devices on the network at this computer's IP)`);
+log(`Starting on http://localhost:${PORT} (local to this computer; LAN access requires an explicit AYBEK_HOST and a successful demo-account security check).`);
 warn("Synthetic demo accounts have published credentials. Change them before any real records; do not expose an unchanged demo to the internet.");
 
 const child = spawn("npx", ["next", "start", "-H", HOST, "-p", PORT], {
