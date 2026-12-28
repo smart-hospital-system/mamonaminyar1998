@@ -7,7 +7,7 @@ export function deploymentConfig(root, env, version = process.versions.node) {
   const port = env.PORT ?? "3000";
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) throw new Error("PORT must be between 1 and 65535.");
   if (env.SLOTLY_DB_PATH !== undefined && !env.SLOTLY_DB_PATH.trim()) throw new Error("SLOTLY_DB_PATH cannot be empty.");
-  const host = env.AYBEK_HOST ?? "0.0.0.0";
+  const host = env.AYBEK_HOST ?? "127.0.0.1";
   if (!host.trim()) throw new Error("AYBEK_HOST cannot be empty.");
   return { port, host, dbPath: path.resolve(root, env.SLOTLY_DB_PATH || "data/slotly.db") };
 }
