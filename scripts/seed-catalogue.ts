@@ -1,5 +1,5 @@
-if (process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || process.env.AYBEK_ENABLE_TEACHING_REGIMENS !== "1" || !process.argv.includes("--confirm-destroy")) {
-  console.error("Refused: synthetic catalogue reset requires both demo/teaching opt-ins and --confirm-destroy. Never run against patient records.");
+if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1" || process.env.AYBEK_ENABLE_DEMO_ACTIONS !== "1" || process.env.AYBEK_ENABLE_TEACHING_REGIMENS !== "1" || !process.argv.includes("--confirm-destroy")) {
+  console.error("Refused: synthetic teaching catalogue reset requires demo seed, demo actions, teaching opt-ins and --confirm-destroy. Never run against patient records.");
   process.exit(1);
 }
 /**
