@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import nextEnv from "@next/env";
 const { loadEnvConfig } = nextEnv;
-import { deploymentConfig, needsBuild } from "./deploy-config.mjs";
+import { assertSafeNetworkBinding, deploymentConfig, needsBuild } from "./deploy-config.mjs";
 
 const root = process.cwd();
 loadEnvConfig(root);
@@ -63,6 +63,14 @@ if (fs.existsSync(dbPath)) {
   log("No database yet — installed the demonstration hospital that ships with the source.");
 } else {
   warn("No database and no demo copy found. The first request will create and seed an empty hospital.");
+}
+
+// A non-loopback bind is allowed only after the published demo accounts are disabled.
+// The check opens SQLite read-only and fails closed if the account schema cannot be checked.
+try {
+  assertSafeNetworkBinding(HOST, dbPath);
+} catch (error) {
+  fail(error instanceof Error ? error.message : "LAN access refused: account security could not be verified.");
 }
 
 /* ------------------------------------------------- 2b. clinical catalogue rows */
