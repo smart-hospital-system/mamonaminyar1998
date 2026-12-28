@@ -9,20 +9,20 @@ import { AskPanel } from "./panel";
 export const dynamic = "force-dynamic";
 
 export default async function AskPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  await requireHmsPage();
+  const user = await requireHmsPage();
   await hmsReady();
   const lang = await getLang();
   const tr = (en: string, fa: string) => tx(lang, en, fa);
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
-  const initial = q ? { q, a: answer(q, lang) } : null;
+  const initial = q ? { q, a: answer(q, lang, user.role) } : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-3">
       <p className="sr-only">
         <Sparkles /> {tr("Ask Aybek — questions answered from the hospital's own records.", "از ایبک بپرسید — جواب‌ها از سوابق خود شفاخانه.")}
       </p>
-      <AskPanel initial={initial} suggestions={suggestions(lang)} />
+      <AskPanel initial={initial} suggestions={suggestions(lang, user.role)} />
     </div>
   );
 }
