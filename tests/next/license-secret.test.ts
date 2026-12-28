@@ -13,7 +13,7 @@ test("uses an explicitly configured secret without reading or writing a local ke
     envSecret: configured,
     storedSecret: null,
     createSecret: () => { generated = true; return makeSecret(); },
-    persistSecret: () => { persisted = true; },
+    persistSecret: () => { persisted = true; return makeSecret(); },
   });
 
   assert.equal(result, configured);
