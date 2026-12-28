@@ -68,8 +68,8 @@ if (fs.existsSync(dbPath)) {
     try {
       const table = demoDb.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hms_settings'").get();
       if (!table) throw new Error("The shipped database has no hospital settings table.");
-      const row = demoDb.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get() as { value: string } | undefined;
-      const previous = row ? JSON.parse(row.value) as Record<string, unknown> : {};
+      const row = demoDb.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get();
+      const previous = row ? JSON.parse(row.value) : {};
       if (previous.mode === "production") throw new Error("Refusing to reclassify a production database as demo.");
       demoDb.prepare("INSERT INTO hms_settings (section,value,updated_at) VALUES ('deployment',?,?) ON CONFLICT(section) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
         .run(JSON.stringify({ ...previous, mode: "demo", seeded_by: "explicit-bundled-demo-copy", demo_seed_enabled: true }), new Date().toISOString());
