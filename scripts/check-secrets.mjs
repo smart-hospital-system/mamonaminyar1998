@@ -58,17 +58,6 @@ const ALLOW = [
   /(?:process\.env|\$\{|\*{4}|…|\.\.\.)/,
 ];
 
-/**
- * File + line where a long string is intentional and documented, not a leaked
- * credential. Keep this list short and justify every entry.
- */
-const ALLOW_LINES = [
-  // Licensing HMAC fallback, used when AYBEK_LICENSE_SECRET is not set. It is a
-  // signing constant, not an account credential — see "Serial licences" in the
-  // README for why the env var should be set on a real deployment.
-  { file: "lib/hms/license.ts", reason: "licence signing fallback" },
-];
-
 function trackedFiles() {
   const out = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" });
   return out.split("\0").filter(Boolean);
@@ -91,9 +80,7 @@ const findings = [];
 for (const file of targets) {
   if (file === SELF || !isText(file)) continue;
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
-  const lineAllow = ALLOW_LINES.some((a) => file === a.file);
   lines.forEach((line, i) => {
-    if (lineAllow) return;
     for (const rule of RULES) {
       rule.re.lastIndex = 0;
       let m;
