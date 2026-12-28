@@ -132,7 +132,7 @@ const startBat = [
   "setlocal",
   'cd /d "%~dp0"',
   "where node >nul 2>&1",
-  "if errorlevel 1 (echo Node.js 22 or newer is required. Install it from TOOLS and retry.& pause & exit /b 1)",
+  "echo Hospital server stopped. Database: data\\slotly.db",
   'if not exist "data" mkdir "data"',
   "echo First-run security check. New installations create one administrator.",
   "echo Existing patient records are preserved. Legacy demo accounts require explicit confirmation to disable.",
@@ -144,7 +144,7 @@ const startBat = [
   "echo Keep this window open. Press Ctrl+C to stop.",
   "echo.",
   "set PORT=3000",
-  "set HOSTNAME=127.0.0.1",
+  "  2. Copy the complete HOSPITAL folder to C:\\Aybek-Hospital.",
   "node server.js",
   "echo Hospital server stopped. Database: data\\slotly.db",
   "pause"
