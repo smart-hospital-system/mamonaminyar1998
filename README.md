@@ -40,7 +40,7 @@ npm run deploy
 **Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` reads `.env.local`,
 validates the port/path, preserves an existing database, installs a synthetic demonstration copy
 only if the target is absent, rebuilds missing/stale application sources, and serves on
-`127.0.0.1:3000` (this computer only). To use the hospital LAN, explicitly set `AYBEK_HOST` to a trusted server address only after replacing or disabling every published demo account, configuring HTTPS, and restricting access with the firewall.
+`127.0.0.1:3000` (this computer only). To use the hospital LAN, explicitly set `AYBEK_HOST` to a trusted server address only after deactivating every published demo account, creating new staff accounts, configuring HTTPS, and restricting access with the firewall. The deploy command checks this requirement and refuses unsafe LAN exposure.
 Set `SLOTLY_DB_PATH` in `.env.local` to select a separate SQLite file; use an isolated demo first.
 
 Open <http://localhost:3000/hms/login> and sign in with `doctor@aybek.hospital` / `mamonaminyar`,
@@ -315,7 +315,7 @@ two `npm run worker:*` scripts, so no cloud build can attach itself to this repo
 | Does the app read any cloud credential? | No. No `CLOUDFLARE_*`, `WRANGLER_*` or `CF_*` variable is read in `app/`, `lib/` or `scripts/`; the only match in the tree is the token *detector* in `scripts/check-secrets.mjs`. |
 | Is a Cloudflare account needed to install or run? | No. |
 | Does anything in CI call wrangler? | No — `.github/workflows/verify.yml` runs install, secret scan, `tsc`, build and `hms:verify`. |
-| How do I reach the hospital from another room? | By default the app is local-only. Configure `AYBEK_HOST` for a trusted LAN address only after changing/disabling all demo accounts and configuring HTTPS and the firewall. |
+| How do I reach the hospital from another room? | By default the app is local-only. Configure `AYBEK_HOST` for a trusted LAN address only after deactivating all seeded demo accounts, creating real staff accounts, and configuring HTTPS and the firewall. The deploy command checks the account state. |
 
 ---
 
