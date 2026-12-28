@@ -142,7 +142,7 @@
 <h2 id="s1">۱ — نصب برای خودم (سه راه)</h2>
 
 <h3>پیش‌نیاز مشترک هر سه راه</h3>
-<p>روی کمپیوتر باید <b>Node.js نسخهٔ ۲۰ یا بالاتر</b> نصب باشد (یک‌بار برای همیشه). اگر نصب نیست، از
+<p>روی کمپیوتر باید <b>Node.js نسخهٔ ۲۲.۱۳ یا بالاتر</b> نصب باشد (یک‌بار برای همیشه). اگر نصب نیست، از
 <code>https://nodejs.org/en/download</code> نسخهٔ <b>LTS</b> را بگیرید، یا نسخهٔ آفلاین را از
 <code>TOOLS\</code> نصب کنید.</p>
 
@@ -150,8 +150,8 @@
 <ol class="steps">
   <li>روی <code>START-HERE.bat</code> دوبار کلیک کنید. اگر ویندوز پرسید، «Yes» بزنید.</li>
   <li>پنجرهٔ سیاه باز می‌شود و پنج مرحله را پشت سر هم انجام می‌دهد. <b>صبر کنید</b>؛ بار اول ۱۰ تا ۱۵ دقیقه طول می‌کشد.</li>
-  <li>مرورگر خودکار باز می‌شود. اگر باز نشد، خودتان بروید به <code>http://localhost:3000</code>.</li>
-  <li>وارد شوید: <code>doctor@aybek.hospital</code> با رمز <code>mamonaminyar</code>.</li>
+  <li>مرورگر خودکار باز می‌شود. اگر باز نشد، خودتان بروید به <code>http://127.0.0.1:3000</code>.</li>
+  <li>در نصب تازه، نام و ایمیل مدیر نخستین را وارد کنید؛ رمز تصادفی یکتا فقط یک‌بار نمایش داده می‌شود و باید محفوظ نگهداری شود.</li>
 </ol>
 
 <h3>راه ۲ — دستی، مرحله به مرحله</h3>
@@ -164,10 +164,7 @@
 <p>اگر ویندوز اجازهٔ اجرای اسکریپت نداد، یک‌بار این را بزنید و بعد تکرار کنید:</p>
 <pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre>
 
-<h3>راه ۳ — با دیتابیس آماده (سریع‌ترین)</h3>
-<p>در پوشهٔ <code>APP\data</code> فایل <code>demo-hospital.db</code> هست که از قبل با داده‌های نمونه پر شده است.
-نامش را به <code>slotly.db</code> تغییر دهید، بعد فقط ۰۱، ۰۲ و ۰۴ را اجرا کنید. در این حالت مرحلهٔ ساخت
-دیتابیس حذف می‌شود.</p>
+<h3>دیتابیس موجود</h3><p>هیچ دیتابیس نمایشی روی دیسک قرار ندارد. دیتابیس موجود حفظ می‌شود و راه‌انداز آن را بازنویسی نمی‌کند.</p>
 
 <div class="box warn">
   <div class="t">پنجرهٔ سیاه را نبندید</div>
@@ -327,7 +324,7 @@
   <tbody>
     <tr><td>«Node.js was not found»</td><td>Node.js نصب نیست. نصب‌کننده را از <code>TOOLS</code> یا سایت رسمی بگیرید و دوباره اجرا کنید.</td></tr>
     <tr><td>«Port 3000 already in use»</td><td>یک نسخهٔ دیگر سرور باز است. آن پنجره را ببندید، یا با <code>04-start.ps1 -Port 3001</code> اجرا کنید.</td></tr>
-    <tr><td>صفحهٔ مرورگر باز نمی‌شود</td><td>آدرس کامل: <code>http://localhost:3000</code>. اگر باز هم نشد، پنجرهٔ سیاه را ببینید: سرور بالا آمده یا خطا داده؟</td></tr>
+    <tr><td>صفحهٔ مرورگر باز نمی‌شود</td><td>آدرس کامل: <code>http://127.0.0.1:3000</code>. اگر باز هم نشد، پنجرهٔ سیاه را ببینید: سرور بالا آمده یا خطا داده؟</td></tr>
     <tr><td>«This prescription is still unsigned»</td><td>نسخه امضا نشده است. داکتر باید در <code>/hms/prescriptions</code> دکمهٔ «Sign» را بزند. این قفل، عمدی و ایمنی است.</td></tr>
     <tr><td>«Email or password is incorrect»</td><td>رمز را اشتباه زده‌اید یا حساب تعلیق شده. مدیر می‌تواند از <code>/hms/team</code> رمز را بازنشانی کند.</td></tr>
     <tr><td>چاپ ناقص یا سفید</td><td>در پنجرهٔ چاپ: کاغذ A4، حاشیه <b>None</b>، <b>Background graphics</b> روشن، Scale 100%.</td></tr>
@@ -340,23 +337,14 @@
 <p><small>توضیح مفصل هر خطا در <code>DOCS\TROUBLESHOOTING.md</code> است.</small></p>
 
 <!-- ============================== 7 ============================== -->
-<h2 id="s7">۷ — حساب‌ها، نقش‌ها و رمزها</h2>
+<h2 id="s7">۷ — مدیر و حساب‌های کارمندان</h2>
+<div class="box">
+  <div class="t">حساب مدیر اولیه</div>
+  نصب تازه فقط یک حساب مدیر با رمز تصادفی و یکتا می‌سازد. رمز یک‌بار نمایش داده
+  می‌شود و نباید در فایل یا چت ذخیره شود. پس از ورود، برای هر کارمند حساب مستقل
+  و نقش مناسب بسازید. حساب مشترک یا رمز ثابت برای کارکنان استفاده نکنید.
+</div>
 
-<table>
-  <thead><tr><th style="width:30%">ایمیل</th><th style="width:26%">نام</th><th style="width:18%">نقش</th><th>دسترسی</th></tr></thead>
-  <tbody>
-    <tr><td><code>doctor@aybek.hospital</code></td><td>داکتر مامون امینیار</td><td>مالک / مدیر</td><td>همه‌چیز، تنظیمات، لایسنس، کارمندان</td></tr>
-    <tr><td><code>arash@aybek.hospital</code></td><td>داکتر آرش شیرازی</td><td>داکتر</td><td>معاینات، نسخه، نتایج</td></tr>
-    <tr><td><code>evelyn@aybek.hospital</code></td><td>داکتر ایولین رید</td><td>داکتر</td><td>معاینات، نسخه، نتایج</td></tr>
-    <tr><td><code>yusuf@aybek.hospital</code></td><td>داکتر یوسف کریمی</td><td>جراح</td><td>عملیات، بستری، معاینات</td></tr>
-    <tr><td><code>pharmacy@aybek.hospital</code></td><td>زهرا احمدی</td><td>دواخانه</td><td>تحویل دارو، موجودی</td></tr>
-    <tr><td><code>lab@aybek.hospital</code></td><td>سمیر هادی</td><td>لابراتوار</td><td>نمونه، نتیجه، تأیید</td></tr>
-    <tr><td><code>laila@aybek.hospital</code></td><td>داکتر لیلا نور</td><td>اکسری</td><td>درخواست، گزارش</td></tr>
-    <tr><td><code>nurse@aybek.hospital</code></td><td>نادیا سلطانی</td><td>نرس</td><td>بستر، ویزیت، تحویل</td></tr>
-    <tr><td><code>reception@aybek.hospital</code></td><td>رضا امیری</td><td>استقبال</td><td>ثبت مریض، حساب</td></tr>
-  </tbody>
-</table>
-<p><b>رمز هر ۹ حساب نمونه:</b> <code>mamonaminyar</code> — <b>قبل از کار واقعی عوض کنید.</b></p>
 
 <div class="box">
   <div class="t">چرا نقش‌ها مهم‌اند</div>
@@ -383,13 +371,13 @@
   <li>Node.js ۲۰ یا بالاتر روی آن کمپیوتر نصب شد.</li>
   <li>نسخهٔ تازه (zip یا دیسک) کپی شد — نه نسخهٔ حاوی داده‌های من.</li>
   <li>فایل Extract شد و <code>START-HERE.bat</code> اجرا شد و بدون خطا تمام شد.</li>
-  <li>ورود با <code>doctor@aybek.hospital</code> امتحان شد.</li>
+  <li>مدیر نخستین با رمز یک‌بارمصرف تصادفی ایجاد شد و ورود آن بررسی شد.</li>
   <li>رمز مدیر عوض شد.</li>
   <li>در <code>/hms/settings</code> نام و آدرس و تلفن شفاخانه تنظیم شد.</li>
   <li>در <code>/hms/activate</code> سریال وارد و وضعیت «فعال» شد.</li>
   <li>یک نسخهٔ آزمایشی در <code>/hms/print</code> چاپ شد و درست درآمد.</li>
   <li>پشتیبان شبانه با <code>07-backup.ps1 -Schedule</code> تنظیم شد.</li>
-  <li>آدرس شبکهٔ داخلی به تیم داده شد (<code>http://IP:3000</code>).</li>
+  <li>آدرس شبکهٔ داخلی به تیم داده شد (<code>دسترسی LAN غیرفعال است</code>).</li>
 </ul>
 
 <h3>ب) تحویل به یک شخص</h3>
