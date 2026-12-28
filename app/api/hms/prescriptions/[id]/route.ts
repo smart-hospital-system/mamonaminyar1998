@@ -1,10 +1,10 @@
 import { body, json, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { getPrescription } from "@/lib/hms/queries";
 import { prescriptionAction } from "@/lib/hms/prescription-actions";
 
 export const GET = route<{ id: string }>(async (_req, { params }) => {
-  await requireHmsApi();
+  await requireHmsResourceApi("prescriptions");
   const { id } = await params;
   const rx = getPrescription(id);
   if (!rx) return json({ error: "Prescription not found" }, 404);
