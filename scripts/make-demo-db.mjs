@@ -1,4 +1,8 @@
 // Generate ONLY synthetic seed data in a new isolated database. Never copy a live hospital.
+if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1") {
+  console.error("Refused: synthetic demo generation requires AYBEK_ENABLE_DEMO_SEED=1. Never enable this for a real hospital database.");
+  process.exit(1);
+}
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
