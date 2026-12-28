@@ -28,34 +28,49 @@ documentation. Dari renders right-to-left throughout.
 
 ---
 
-## Quick start
+## First installation
+
+**For a new hospital database (no demo accounts or synthetic patient records):**
 
 ```bash
 git clone https://github.com/smart-hospital-system/mamonaminyar1998.git aybek-hospital
 cd aybek-hospital
 npm ci
+```
+
+Create or edit the local, git-ignored `.env.local` file and choose a **new** database path:
+
+```dotenv
+SLOTLY_DB_PATH=./data/aybak-hospital.sqlite3
+SLOTLY_SKIP_SEED=1
+```
+
+Then run:
+
+```bash
+npm run hms:provision
 npm run deploy
 ```
 
-**Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` reads `.env.local`,
-validates the port/path, preserves an existing database, installs a synthetic demonstration copy
-only if the target is absent, rebuilds missing/stale application sources, and serves on
-`127.0.0.1:3000` (this computer only). Direct LAN binding is disabled. For LAN access, keep Next.js on loopback and place a reviewed TLS reverse proxy in front of it, with a trusted certificate and firewall rules that prevent direct access to the application port.
-Set `SLOTLY_DB_PATH` in `.env.local` to select a separate SQLite file; use an isolated demo first.
+The provisioning command asks for the first administrator's name, email and a strong password. Password entry is hidden. It creates one administrator, production-mode settings and an audit event; it does not create demo users, patients, prescriptions, appointments or stock. It refuses to open or overwrite an existing database or SQLite sidecar. To recover or use an existing database, follow the reviewed backup/restore and migration procedures instead of running first-time provisioning.
 
-Open <http://localhost:3000/hms/login> and sign in with `doctor@aybek.hospital` / `mamonaminyar`,
-then open **Start here** in the sidebar and change the code before real patients are entered.
+**Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` preserves an existing database and refuses to start when no database has been provisioned. It rebuilds missing/stale application sources and serves on `127.0.0.1:3000` (this computer only). Direct LAN binding is disabled. For LAN access, keep Next.js on loopback and place a reviewed TLS reverse proxy in front of it, with a trusted certificate and firewall rules that prevent direct access to the application port.
+
+### Isolated demo evaluation only
+
+A bundled synthetic demonstration database is available only through explicit opt-in. Set a **separate, disposable** database path and add `AYBEK_ENABLE_DEMO_SEED=1` to `.env.local`, then run `npm ci` and `npm run deploy`. The shipped demo must never be used for real patient records, and the opt-in must not be used on a production database. Remove the opt-in when finished with demo evaluation.
 
 | Command | What it does |
 |---|---|
-| `npm run deploy` | check Node/config, preserve existing DB, initialize missing demo, rebuild stale sources, serve (default 3000) |
+| `npm run hms:provision` | create a new production-mode SQLite database and the first administrator; refuses existing paths |
+| `npm run deploy` | preserve existing DB; refuse missing DB unless explicit demo opt-in; rebuild stale sources and serve |
 | `npm run dev` | development server with hot reload |
 | `npm run build` / `npm start` | production build, then serve an existing build |
 | `PORT=3100 npm run deploy` | the same, on another port |
 | `npm run hms:verify` | read-only SQLite structure/count report (does not seed or repair) |
-| `npm run hms:reset` / `npm run db:reset` / `npm run seed` | destructive demo tools; refused by default, never use on patient data |
+| `npm run hms:reset` / `npm run db:reset` / `npm run seed` | destructive demo tools; only an explicitly marked demo can be reset |
 | `npm run hms:demo-db -- --output .data/NEW-demo.db` | generate a NEW synthetic DB; never overwrite a target or copy the configured hospital |
-| `node scripts/init-next-demo.mjs` | Windows first-install helper; preserve any existing DB unopened |
+| `node scripts/init-next-demo.mjs` | Windows demo-only first-install helper; existing DBs are preserved unopened |
 | `node scripts/sqlite-maintenance.mjs backup --output backups/NEW.db` | SQLite-consistent database snapshot, including committed WAL data; no pruning |
 | `node scripts/sqlite-maintenance.mjs restore --source backups/NEW.db --output .data/NEW-restored.db` | verified NEW copy, invalidate restored sessions; never replace the current DB |
 | `npm run test:next` | Next.js security/transaction/tool regression tests |
@@ -72,27 +87,17 @@ It excludes live databases, private environments, uploads, historical ZIPs and i
 runtimes/dependencies. It is **not** a complete offline installer or a clinically validated
 release. Read `docs/REPAIR_AUDIT_2026-11-02_FA.md` before evaluation.
 
-### Demonstration accounts
+### Demo and destructive-operation safety
 
-Password for every account below: `mamonaminyar`. Change them in **Team** before going live.
+Demo accounts and synthetic records are restricted to a database explicitly marked as a demo.
+Published demo credentials are intentionally not listed in this public README. A seeded default
+demo credential is refused on an unclassified or production database.
 
-| Role | Email |
-|---|---|
-| Medical Director (owner, everything) | `doctor@aybek.hospital` |
-| Surgeon | `arash@aybek.hospital` |
-| Physician | `evelyn@aybek.hospital` |
-| Physician | `yusuf@aybek.hospital` |
-| Pharmacist | `pharmacy@aybek.hospital` |
-| Laboratory | `lab@aybek.hospital` |
-| Nurse (ward) | `nurse@aybek.hospital` |
-| Nurse | `laila@aybek.hospital` |
-| Reception | `reception@aybek.hospital` |
-
-**Destructive operations are not risk-free.** Passwordless demo login and reset APIs are disabled
-by default. `AYBEK_ENABLE_DEMO_ACTIONS=1` enables them only for an isolated disposable demo;
-destructive CLI tools additionally require `--confirm-destroy`. A JSON export is not a tested
+Destructive reset requires both an explicit demo database marker and
+`AYBEK_ENABLE_DEMO_ACTIONS=1`; CLI reset additionally requires `--confirm-destroy`.
+Production-mode databases cannot be reset through these demo tools. A JSON export is not a tested
 SQLite disaster-recovery backup. Stop the server and verify a recoverable backup before any
-authorized maintenance; do not use reset/reseed tools on real records.
+authorized maintenance; never run demo reset/reseed tools on real records.
 
 Legacy Windows whole-folder USB export is disabled because it copied databases, uploads and
 private environment secrets. It must not be mistaken for a reviewed source-only distribution.
