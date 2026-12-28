@@ -315,7 +315,7 @@ two `npm run worker:*` scripts, so no cloud build can attach itself to this repo
 | Does the app read any cloud credential? | No. No `CLOUDFLARE_*`, `WRANGLER_*` or `CF_*` variable is read in `app/`, `lib/` or `scripts/`; the only match in the tree is the token *detector* in `scripts/check-secrets.mjs`. |
 | Is a Cloudflare account needed to install or run? | No. |
 | Does anything in CI call wrangler? | No — `.github/workflows/verify.yml` runs install, secret scan, `tsc`, build and `hms:verify`. |
-| How do I reach the hospital from another room? | By default the app is local-only. Configure `AYBEK_HOST` for a trusted LAN address only after deactivating all seeded demo accounts, creating real staff accounts, and configuring HTTPS and the firewall. The deploy command checks the account state. |
+| How do I reach the hospital from another room? | Direct LAN binding is disabled. Keep Next.js on loopback and use a separately reviewed TLS reverse proxy with firewall rules that block direct access to the application port. This repository does not yet provision that proxy. |
 
 ---
 
