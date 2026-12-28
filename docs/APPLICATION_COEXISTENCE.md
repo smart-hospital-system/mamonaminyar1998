@@ -52,7 +52,7 @@ Then:
 npm run deploy
 ```
 
-The command initializes a synthetic demo only when the configured database is absent, rebuilds stale sources, and listens on `0.0.0.0` by default. It does not overwrite an existing DB. Default passwords are published demos: restrict network access and change credentials before entering records. For local-only access set `AYBEK_HOST=127.0.0.1`; network/preview access requires an appropriate bind address, firewall and secure transport.
+The command initializes a synthetic demo only when the configured database is absent, rebuilds stale sources, and listens on `127.0.0.1` by default (this computer only). It does not overwrite an existing DB. To expose the app on the hospital LAN, explicitly set `AYBEK_HOST` to a trusted server address only after replacing or disabling every published demo account, enabling HTTPS, and restricting access with the firewall. Never expose the published demo credentials on an untrusted network.
 
 Windows Next.js wizard: `aybek-hms\START-HERE.bat`. The helper finds the repository above its nested script location; an old installation on a guessed drive is not assumed. The Node database helper was tested, but native Windows/PowerShell execution was not available in this audit. Do not disable organization-wide execution policy to bypass an error.
 
