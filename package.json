@@ -18,6 +18,7 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "hms:demo-db": "node scripts/make-demo-db.mjs",
     "hms:reset": "node scripts/reset-hms.mjs",
+    "hms:provision": "tsx scripts/provision-hms.ts",
     "test": "node --test tests/frontend/*.test.cjs",
     "check": "node --check frontend/app.js && node --check frontend/workspace.js && node --check frontend/professional.js && node --check installer/setup.js && node --check frontend/dashboard.js",
     "build:css": "tailwindcss -i ./frontend/tailwind.input.css -o ./frontend/tailwind.css --minify",
@@ -25,7 +26,7 @@
     "check:css": "node scripts/check_tailwind.cjs",
     "ash:build": "npm run build:css",
     "typecheck": "tsc --noEmit",
-    "test:next": "node --import tsx --test tests/next/*.test.ts",
+    "test:next": "node --import ./tests/next/test-env.mjs --import tsx --test tests/next/*.test.ts",
     "release:disc": "node scripts/build-disc.mjs",
     "release:iso": "node scripts/build-disc.mjs && node scripts/make-iso.mjs"
   },
