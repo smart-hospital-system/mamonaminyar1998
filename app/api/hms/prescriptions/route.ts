@@ -1,5 +1,5 @@
 import { body, json, qp, route } from "@/lib/api";
-import { requireHmsApi } from "@/lib/hms/auth";
+import { requireHmsApi, requireHmsResourceApi } from "@/lib/hms/auth";
 import { hAudit, hNow, hRun, hUid, hGet, hmsReady } from "@/lib/hms/db";
 import { listPrescriptions, getPrescription } from "@/lib/hms/queries";
 import { validatePrescriptionInput } from "@/lib/hms/prescription-validation";
@@ -11,7 +11,7 @@ type ItemInput = {
 };
 
 export const GET = route(async (req) => {
-  await requireHmsApi();
+  await requireHmsResourceApi("prescriptions");
   const p = qp(req);
   return json({
     items: listPrescriptions({
