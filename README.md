@@ -28,41 +28,65 @@ documentation. Dari renders right-to-left throughout.
 
 ---
 
-## Quick start
+## Quick start — secure first installation
 
 ```bash
 git clone https://github.com/smart-hospital-system/mamonaminyar1998.git aybek-hospital
 cd aybek-hospital
 npm ci
+npm run hms:bootstrap-admin
 npm run deploy
 ```
 
-**Requires Node.js 22.13 or newer** (`node:sqlite`). `npm run deploy` reads `.env.local`,
-validates the port/path, preserves an existing database, installs a synthetic demonstration copy
-only if the target is absent, rebuilds missing/stale application sources, and serves on
-`127.0.0.1:3000` (this computer only). Direct LAN binding is disabled. For LAN access, keep Next.js on loopback and place a reviewed TLS reverse proxy in front of it, with a trusted certificate and firewall rules that prevent direct access to the application port.
-Set `SLOTLY_DB_PATH` in `.env.local` to select a separate SQLite file; use an isolated demo first.
+**Requires Node.js 22.13 or newer** (`node:sqlite`). On a new installation,
+`npm run hms:bootstrap-admin` asks for the first administrator's name and email,
+creates exactly one administrator, stores a bcrypt hash, and displays a unique
+random password once. Save it securely and sign in at
+<http://localhost:3000/hms/login>. Do not paste it into source files, chat, logs,
+or shared documents.
 
-Open <http://localhost:3000/hms/login> and sign in with `doctor@aybek.hospital` / `mamonaminyar`,
-then open **Start here** in the sidebar and change the code before real patients are entered.
+The bootstrap command refuses a database that already contains records. It does
+not reset, import, migrate, or replace existing data. For an existing installation
+with records but no usable administrator, stop and use a separately reviewed
+access-recovery procedure after a verified backup. Do not initialize a second
+database and point the application at it as a shortcut.
+
+`npm run deploy` requires an initialized database, rebuilds stale application
+sources, and serves on `127.0.0.1:3000` (this computer only). It never copies the
+public demo database or silently creates synthetic users/patients. Direct LAN
+binding is disabled. LAN access requires a separately designed and reviewed TLS
+reverse proxy with a trusted certificate and firewall rules that block direct
+access to the Next.js port; this repository does not yet provision or validate
+that infrastructure.
+
+Set `SLOTLY_DB_PATH` in the uncommitted `.env.local` only when a different
+database location is required. Protect the database, backups, uploads, and
+licence keys with Windows ACLs and encrypted off-device backups.
 
 | Command | What it does |
 |---|---|
-| `npm run deploy` | check Node/config, preserve existing DB, initialize missing demo, rebuild stale sources, serve (default 3000) |
-| `npm run dev` | development server with hot reload |
-| `npm run build` / `npm start` | production build, then serve an existing build |
-| `PORT=3100 npm run deploy` | the same, on another port |
-| `npm run hms:verify` | read-only SQLite structure/count report (does not seed or repair) |
-| `npm run hms:reset` / `npm run db:reset` / `npm run seed` | destructive demo tools; refused by default, never use on patient data |
-| `npm run hms:demo-db -- --output .data/NEW-demo.db` | generate a NEW synthetic DB; never overwrite a target or copy the configured hospital |
-| `node scripts/init-next-demo.mjs` | Windows first-install helper; preserve any existing DB unopened |
-| `node scripts/sqlite-maintenance.mjs backup --output backups/NEW.db` | SQLite-consistent database snapshot, including committed WAL data; no pruning |
-| `node scripts/sqlite-maintenance.mjs restore --source backups/NEW.db --output .data/NEW-restored.db` | verified NEW copy, invalidate restored sessions; never replace the current DB |
-| `npm run test:next` | Next.js security/transaction/tool regression tests |
+| `npm run hms:bootstrap-admin` | create the first administrator on a new, empty database; show a random one-time password |
+| `npm run deploy` | require an initialized DB, validate config, rebuild stale sources, serve on loopback |
+| `npm run dev` | local-only development server |
+| `npm run build` / `npm start` | production build and local-only server |
+| `npm run hms:verify` | read-only SQLite structure/count report; never seeds or repairs |
+| `npm run hms:demo-db -- --output .data/NEW-demo.db` | create a new synthetic database only after explicit demo-mode opt-in |
+| `node scripts/init-next-demo.mjs` | Windows first-install helper; preserves existing DB and provisions admin only on a new path |
+| `node scripts/sqlite-maintenance.mjs backup --output backups/NEW.db` | SQLite-consistent database snapshot including committed WAL writes |
+| `node scripts/sqlite-maintenance.mjs restore --source backups/NEW.db --output .data/NEW-restored.db` | verified NEW copy; never overwrites the active database |
+| `npm run test:next` | Next.js security, bootstrap, transaction, and tool regression tests |
 
-**On Windows, without a terminal:** copy the disc (or the zip) and double-click `aybek-hms\START-HERE.bat` (Next.js only).
-The step-by-step Persian guide is `aybek-hms/docs/شروع-از-صفر.md` (English: `DOCS/START-FROM-ZERO-FA.md`
-on the disc, `USER-GUIDE.md` for the English user guide).
+**Disposable synthetic demos only:** set `AYBEK_ENABLE_DEMO_SEED=1` in the
+process environment before generating a new demo database. Passwordless demo
+actions and destructive demo resets also require
+`AYBEK_ENABLE_DEMO_ACTIONS=1` and their explicit confirmation flags. Never set
+these switches for a database containing real patient records. Demo accounts
+are not production accounts and no demo password is published as a supported
+installation credential.
+
+**On Windows, without a terminal:** use the reviewed `aybek-hms\\START-HERE.bat`
+installer. It must create a unique administrator for a new empty database;
+existing databases are preserved.
 
 ### Current repair source bundle
 
@@ -74,25 +98,10 @@ release. Read `docs/REPAIR_AUDIT_2026-11-02_FA.md` before evaluation.
 
 ### Demonstration accounts
 
-Password for every account below: `mamonaminyar`. Change them in **Team** before going live.
-
-| Role | Email |
-|---|---|
-| Medical Director (owner, everything) | `doctor@aybek.hospital` |
-| Surgeon | `arash@aybek.hospital` |
-| Physician | `evelyn@aybek.hospital` |
-| Physician | `yusuf@aybek.hospital` |
-| Pharmacist | `pharmacy@aybek.hospital` |
-| Laboratory | `lab@aybek.hospital` |
-| Nurse (ward) | `nurse@aybek.hospital` |
-| Nurse | `laila@aybek.hospital` |
-| Reception | `reception@aybek.hospital` |
-
-**Destructive operations are not risk-free.** Passwordless demo login and reset APIs are disabled
-by default. `AYBEK_ENABLE_DEMO_ACTIONS=1` enables them only for an isolated disposable demo;
-destructive CLI tools additionally require `--confirm-destroy`. A JSON export is not a tested
-SQLite disaster-recovery backup. Stop the server and verify a recoverable backup before any
-authorized maintenance; do not use reset/reseed tools on real records.
+The repository still contains synthetic staff/patient fixtures for automated
+tests and explicitly enabled disposable demos. They are **not** credentials for
+a fresh installation. The standard installer creates one administrator with a
+unique random password and does not create demo patients or staff.
 
 Legacy Windows whole-folder USB export is disabled because it copied databases, uploads and
 private environment secrets. It must not be mistaken for a reviewed source-only distribution.
@@ -121,11 +130,11 @@ are not prescribing approval, and actual patient measurements must not be invent
 ## The original booking demo (still in this repository)
 
 The repository began life as **Slotly**, a booking platform for small service businesses. That
-half is still here and still builds — `/book` for customers, `/dashboard` for the front desk —
-sharing the same SQLite file but with its own tables and its own seed (`npm run seed`,
-owner `mamon.aminyar650432@gmail.com` / `mamonaminyar`). The hospital lives under `/hms` and is
-initialized independently by the hospital data layer. `npm run hms:verify` is read-only and refuses an absent database. You can ignore the booking half entirely; nothing in
-the hospital depends on it.
+legacy UI remains in the source, but its booking seed is now disabled by default. Synthetic
+booking and hospital fixtures are created only in disposable demo/test environments after the
+explicit `AYBEK_ENABLE_DEMO_SEED=1` opt-in. The hospital lives under `/hms`; the normal first
+installation creates one hospital administrator without adding synthetic patients or a separate
+booking owner account. `npm run hms:verify` is read-only and never initializes or seeds a database.
 
 The sections below document that original platform.
 
@@ -354,9 +363,10 @@ it invalidates every licence signed with the old one.
 
 - Prices are in SGD and GST defaults to 9% (configurable in Settings → Payments).
 - Google sign-in is unavailable; no fake provider login grants a session.
-- Existing databases are preserved at installation. Normal startup can create missing application
-  tables and initialize a pristine demo. Hospital records without staff accounts stop implicit
-  demo seeding and require manual access-recovery review. Test upgrades on a verified copy first.
+- Existing databases are preserved at installation. Normal startup requires a provisioned first
+  administrator and never creates public demo users or synthetic patients. Hospital records
+  without staff accounts stop the bootstrap and require manual access-recovery review. Test
+  upgrades on a verified copy first.
 - Previously delivered ISO/ZIP media are historical snapshots and do **not** contain this audit
   patch. The repaired source checkout is separate from those immutable artifacts.
 
