@@ -74,7 +74,7 @@ What each one prints, and what to expect:
   `All 15 core files are present`.
 * **02-install** — a few hundred lines of npm output, then
   `All core packages installed`. It takes 2–6 minutes on a good connection.
-* **03-seed** — `Seeding the demonstration hospital`, then a table of tables
+* **03-seed** — creates synthetic demo data only after explicit demo opt-in; not a production setup path
   with record counts, then the list of nine staff logins.
 * **04-start** — `Starting the production server on port 3000` (or the
   development server), then the browser opens.
@@ -89,8 +89,7 @@ stops the system for everybody.
 Browser: <http://localhost:3000/hms/login>
 
 ```
-Email     doctor@aybek.hospital
-Password  mamonaminyar
+Use the demo sign-in panel only when the database is explicitly marked as a synthetic demo. For a real installation, run `npm run hms:provision` and use the administrator credentials entered during setup.
 ```
 
 You land on the command centre. The badge in the header says `Trial · 14d` —
