@@ -2,6 +2,7 @@ import { body, json, qp, route } from "@/lib/api";
 import { requireHmsApi } from "@/lib/hms/auth";
 import { hAudit, hNow, hRun, hUid, hmsReady, hGet } from "@/lib/hms/db";
 import { listPatients } from "@/lib/hms/queries";
+import { canEditHmsPatientField, type HmsPatientEditableField } from "@/lib/hms/rbac";
 
 export const GET = route(async (req) => {
   const user = await requireHmsApi();
@@ -13,7 +14,30 @@ export const GET = route(async (req) => {
 export const POST = route(async (req) => {
   const user = await requireHmsApi(["admin", "doctor", "nurse", "reception"]);
   const p = await body<Record<string, string>>(req);
-  if (!p.name?.trim()) return json({ error: "A patient name is required." }, 422);
+  const editableFields: HmsPatientEditableField[] = [
+    "name", "gender", "dob", "phone", "email", "address", "blood_group",
+    "allergies", "chronic", "emergency_contact", "insurance", "notes",
+  ];
+  const supplied = Object.keys(p);
+  const unsupported = supplied.filter((field) =>
+    !editableFields.includes(field as HmsPatientEditableField) ||
+    !canEditHmsPatientField(user.role, field as HmsPatientEditableField)
+  );
+  if (unsupported.length) {
+    return json({ error: "Your role cannot set one or more supplied patient fields." }, 403);
+  }
+  if (typeof p.name !== "string" || !p.name.trim()) return json({ error: "A patient name is required." }, 422);
+  if (p.name.trim().length > 160) return json({ error: "Patient name is too long." }, 422);
+  if (p.gender && !["Female", "Male", "Other", "Unknown"].includes(p.gender)) {
+    return json({ error: "Invalid patient gender value." }, 422);
+  }
+  if (p.dob && !/^\\d{4}-\\d{2}-\\d{2}$/.test(p.dob)) {
+    return json({ error: "Date of birth must use YYYY-MM-DD." }, 422);
+  }
+  const value = (field: HmsPatientEditableField) => {
+    const raw = p[field]?.trim();
+    return raw ? raw : null;
+  };
   const next = hGet<{ c: number }>("SELECT COUNT(*) AS c FROM hms_patients");
   const seq = 1001 + Number(next?.c ?? 0);
   let mrn = `MRN-${seq}`;
@@ -23,12 +47,12 @@ export const POST = route(async (req) => {
     `INSERT INTO hms_patients (id, mrn, name, gender, dob, phone, email, address, blood_group, allergies, chronic,
       emergency_contact, insurance, notes, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
-      id, mrn, p.name.trim(), p.gender ?? "Unknown", p.dob ?? null, p.phone ?? null, p.email ?? null,
-      p.address ?? null, p.blood_group ?? null, p.allergies ?? "None", p.chronic ?? null,
-      p.emergency_contact ?? null, p.insurance ?? "Self-pay", p.notes ?? null, hNow(),
+      id, mrn, p.name.trim(), p.gender ?? "Unknown", value("dob"), value("phone"), value("email"),
+      value("address"), value("blood_group"), value("allergies"), value("chronic"),
+      value("emergency_contact"), value("insurance"), value("notes"), hNow(),
     ]
   );
-  hAudit(user, "created", "patient", id, `Registered patient ${p.name} (${mrn})`);
+  hAudit(user, "created", "patient", id, `Registered patient ${mrn}; fields: ${supplied.sort().join(", ")}`);
   return json({ ok: true, id, mrn }, 201);
 });
 
