@@ -19,7 +19,7 @@ hRun(
 hRun("INSERT INTO hms_encounters (id,patient_id,doctor_id,department,diagnosis,created_at) VALUES (?,?,?,?,?,?)",
   ["synthetic-encounter",patientId,"synthetic-doctor","opd","Synthetic diagnosis",now]);
 hRun("INSERT INTO hms_prescriptions (id,rx_no,patient_id,doctor_id,status,created_at) VALUES (?,?,?,?,?,?)",
-  ["synthetic-rx","SYN-RX-001",patientId,"synthetic-doctor","signed",now]);
+  ["synthetic-rx","SYN-RX-001",patientId,"synthetic-doctor","pending",now]);
 hRun("INSERT INTO hms_lab_orders (id,patient_id,panel,test_name,created_at) VALUES (?,?,?,?,?)",
   ["synthetic-lab",patientId,"Synthetic panel","Synthetic lab test",now]);
 hRun("INSERT INTO hms_imaging_orders (id,patient_id,modality,body_part,created_at) VALUES (?,?,?,?,?)",
