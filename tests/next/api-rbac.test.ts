@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   HMS_API_RESOURCE_ROLES,
+  canAccessHmsAiAction,
   canAccessHmsApiResource,
   type HmsApiResource,
   type HmsRole,
@@ -77,4 +78,19 @@ test("non-administrative roles land on their own workspaces, not the aggregate c
     nurse: "/hms/inpatients",
     reception: "/hms/patients",
   });
+});
+
+test("AI endpoint actions follow clinical, pharmacy, laboratory and analytics role boundaries", () => {
+  assert.equal(canAccessHmsAiAction("doctor", "triage"), true);
+  assert.equal(canAccessHmsAiAction("nurse", "triage"), true);
+  assert.equal(canAccessHmsAiAction("reception", "triage"), false);
+
+  assert.equal(canAccessHmsAiAction("pharmacist", "screen"), true);
+  assert.equal(canAccessHmsAiAction("pharmacist", "triage"), false);
+  assert.equal(canAccessHmsAiAction("lab", "lab"), true);
+  assert.equal(canAccessHmsAiAction("reception", "lab"), false);
+
+  assert.equal(canAccessHmsAiAction("doctor", "insights"), true);
+  assert.equal(canAccessHmsAiAction("nurse", "insights"), false);
+  assert.equal(canAccessHmsAiAction("reception", "forecast"), false);
 });
