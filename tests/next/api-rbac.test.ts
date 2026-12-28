@@ -27,6 +27,7 @@ const expected: Record<HmsApiResource, readonly HmsRole[]> = {
   surgery: ["admin", "doctor", "nurse"],
   invoices: ["admin", "reception", "nurse"],
   medicines: ["admin", "pharmacist", "nurse"],
+  analytics: ["admin", "doctor"],
   settings: ["admin"],
   license: ["admin"],
 };
