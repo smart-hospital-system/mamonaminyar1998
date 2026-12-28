@@ -160,7 +160,7 @@ export function hNow() {
   return new Date().toISOString();
 }
 
-/** Bootstrap: schema + demo seed + default settings on first boot. */
+/** Ensure the hospital layer has been explicitly provisioned. Demo seed is never the default. */
 export function hmsReady() {
   const db = hmsDb();
   const row = db.prepare("SELECT COUNT(*) AS c FROM hms_users").get() as { c: number } | undefined;
@@ -170,7 +170,10 @@ export function hmsReady() {
       if (!/^hms_[a-z0-9_]+$/.test(name)) throw new Error("Unrecognized hospital table; manual review required.");
       return !!db.prepare(`SELECT 1 FROM "${name}" LIMIT 1`).get();
     });
-    if (populated) throw new Error("Hospital records exist without staff accounts. Automatic demo seeding refused; preserve the database and review access recovery manually.");
+    if (populated) throw new Error("Hospital records exist without staff accounts. Preserve the database and use the reviewed administrator-recovery procedure; no demo seed was run.");
+    if (process.env.AYBEK_ENABLE_DEMO_SEED !== "1") {
+      throw new Error("Initial hospital administrator is not configured. Run npm run hms:bootstrap-admin. For a disposable synthetic demo only, explicitly set AYBEK_ENABLE_DEMO_SEED=1.");
+    }
     seedHms(db);
   }
   return db;
