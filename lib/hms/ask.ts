@@ -4,6 +4,7 @@ import { healthSummary, openAlerts } from "./alerts";
 import { noShowRisk } from "./ai";
 import { money } from "./format";
 import type { Lang } from "./i18n";
+import { canAccessHmsApiResource, type HmsApiResource, type HmsRole } from "./auth";
 
 /**
  * Ask Aybek — a question in plain English or Dari, answered from this
@@ -387,29 +388,96 @@ function summary(ctx: Ctx): AskAnswer {
  * are matched in the same pass because a Dari sentence often contains an
  * English drug or test name.
  */
-export function answer(question: string, lang: Lang): AskAnswer {
-  const q = question.toLowerCase().trim();
-  if (!q) return summary({ lang });
+type AskIntent =
+  | "revenue" | "unpaid" | "stock" | "expiry" | "lab" | "beds" | "surgery"
+  | "diagnoses" | "risk" | "appointments" | "alerts" | "patients" | "drugs" | "summary";
 
-  if (has(q, "unpaid", "not paid", "due", "debt", "پرداخت‌نشده", "پرداخت نشده", "بدهی", "باقی")) return unpaid({ lang });
-  if (has(q, "expir", "انقضا", "تاریخ")) return expiry({ lang });
-  if (has(q, "stock", "inventory", "out of", "reorder", "موجودی", "کم", "دواخانه")) return stock({ lang });
-  if (has(q, "lab", "laborator", "test result", "لابراتوار", "آزمایش", "نتیجه")) return lab({ lang });
-  if (has(q, "bed", "ward", "admit", "بستر", "وارڈ", "بستری")) return beds({ lang });
-  if (has(q, "surg", "theatre", "operation", "عملیات", "جراح")) return surgery({ lang });
-  if (has(q, "no show", "no-show", "risk", "نیامدن", "خطر", "غیرحاضر")) return risk({ lang });
-  if (has(q, "appointment", "clinic today", "queue", "waiting", "وقت", "نوبت", "کلینیک")) return appointments({ lang });
-  if (has(q, "alert", "alarm", "monitor", "health", "هشدار", "اخطار", "مانیتور", "سلامت")) return alertsIntent({ lang });
-  if (has(q, "diagnos", "disease", "تشخیص", "بیماری", "مریضی")) return diagnoses({ lang });
-  if (has(q, "prescri", "drug", "medicine use", "نسخه", "دوا")) return drugs({ lang });
-  if (has(q, "revenue", "money", "income", "earn", "paid today", "عاید", "درآمد", "پول", "عایدی")) return revenue({ lang }, q);
-  if (has(q, "patient", "how many", "register", "بیمار", "چند")) return patientsIntent({ lang });
-  return summary({ lang });
+const ASK_INTENT_RESOURCE: Record<AskIntent, HmsApiResource> = {
+  revenue: "invoices",
+  unpaid: "invoices",
+  stock: "medicines",
+  expiry: "medicines",
+  lab: "lab",
+  beds: "beds",
+  surgery: "surgery",
+  diagnoses: "analytics",
+  risk: "analytics",
+  appointments: "appointments",
+  alerts: "alerts",
+  patients: "patients",
+  drugs: "prescriptions",
+  summary: "analytics",
+};
+
+/** Resolve intent without querying data, so authorization always happens first. */
+export function getAskIntent(question: string): AskIntent {
+  const q = question.toLowerCase().trim();
+  if (!q) return "summary";
+  if (has(q, "unpaid", "not paid", "due", "debt", "پرداخت‌نشده", "پرداخت نشده", "بدهی", "باقی")) return "unpaid";
+  if (has(q, "expir", "انقضا", "تاریخ")) return "expiry";
+  if (has(q, "stock", "inventory", "out of", "reorder", "موجودی", "کم", "دواخانه")) return "stock";
+  if (has(q, "lab", "laborator", "test result", "لابراتوار", "آزمایش", "نتیجه")) return "lab";
+  if (has(q, "bed", "ward", "admit", "بستر", "وارڈ", "بستری")) return "beds";
+  if (has(q, "surg", "theatre", "operation", "عملیات", "جراح")) return "surgery";
+  if (has(q, "no show", "no-show", "risk", "نیامدن", "خطر", "غیرحاضر")) return "risk";
+  if (has(q, "appointment", "clinic today", "queue", "waiting", "وقت", "نوبت", "کلینیک")) return "appointments";
+  if (has(q, "alert", "alarm", "monitor", "health", "هشدار", "اخطار", "مانیتور", "سلامت")) return "alerts";
+  if (has(q, "diagnos", "disease", "تشخیص", "بیماری", "مریضی")) return "diagnoses";
+  if (has(q, "prescri", "drug", "medicine use", "نسخه", "دوا")) return "drugs";
+  if (has(q, "revenue", "money", "income", "earn", "paid today", "عاید", "درآمد", "پول", "عایدی")) return "revenue";
+  if (has(q, "patient", "how many", "register", "بیمار", "چند")) return "patients";
+  return "summary";
+}
+
+export function canAskIntent(role: HmsRole, intent: AskIntent): boolean {
+  return canAccessHmsApiResource(role, ASK_INTENT_RESOURCE[intent]);
+}
+
+function deniedAskAnswer(lang: Lang): AskAnswer {
+  return {
+    intent: "access_denied",
+    title: L(lang, "Access restricted", "دسترسی محدود"),
+    headline: L(lang, "Not authorized", "دسترسی مجاز نیست"),
+    detail: L(
+      lang,
+      "Your staff role is not permitted to view this department's information. Open the workspace assigned to your role.",
+      "نقش کاربری شما اجازهٔ دیدن معلومات این بخش را ندارد. بخش کاری مربوط به نقش خود را باز کنید."
+    ),
+    followups: [],
+    tone: "warn",
+  };
+}
+
+/**
+ * Read the question and pick its intent. When a role is supplied, authorization
+ * is checked before any department query executes.
+ */
+export function answer(question: string, lang: Lang, role?: HmsRole): AskAnswer {
+  const intent = getAskIntent(question);
+  if (role && !canAskIntent(role, intent)) return deniedAskAnswer(lang);
+
+  const ctx = { lang };
+  switch (intent) {
+    case "revenue": return revenue(ctx, question.toLowerCase().trim());
+    case "unpaid": return unpaid(ctx);
+    case "stock": return stock(ctx);
+    case "expiry": return expiry(ctx);
+    case "lab": return lab(ctx);
+    case "beds": return beds(ctx);
+    case "surgery": return surgery(ctx);
+    case "diagnoses": return diagnoses(ctx);
+    case "risk": return risk(ctx);
+    case "appointments": return appointments(ctx);
+    case "alerts": return alertsIntent(ctx);
+    case "patients": return patientsIntent(ctx);
+    case "drugs": return drugs(ctx);
+    case "summary": return summary(ctx);
+  }
 }
 
 /** The chips shown on an empty Ask screen — the questions a hospital asks daily. */
-export function suggestions(lang: Lang) {
-  return [
+export function suggestions(lang: Lang, role?: HmsRole) {
+  const choices = [
     { label: L(lang, "How are we doing today?", "امروز وضعیت چطور است؟"), q: L(lang, "summary", "خلاصه") },
     { label: L(lang, "How much came in today?", "امروز چقدر عاید شد؟"), q: L(lang, "revenue today", "عاید امروز") },
     { label: L(lang, "Who has not paid?", "چه کسی پرداخت نکرده؟"), q: L(lang, "unpaid invoices", "بل‌های پرداخت‌نشده") },
@@ -419,6 +487,7 @@ export function suggestions(lang: Lang) {
     { label: L(lang, "What is expiring soon?", "چه چیزی زود منقضی می‌شود؟"), q: L(lang, "expiring", "انقضا") },
     { label: L(lang, "Any critical alarms?", "هشدار بحرانی هست؟"), q: L(lang, "alerts", "هشدارها") },
   ];
+  return role ? choices.filter((item) => canAskIntent(role, getAskIntent(item.q))) : choices;
 }
 
 /** A one-line banner for the command centre: the single most useful fact now. */
