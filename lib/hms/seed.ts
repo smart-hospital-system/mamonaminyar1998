@@ -18,6 +18,12 @@ const int = (min: number, max: number) => Math.floor(rand() * (max - min + 1)) +
 const chance = (p: number) => rand() < p;
 const pad = (n: number) => String(n).padStart(2, "0");
 
+export const DEMO_INITIAL_PASSWORD = "mamonaminyar";
+export const DEMO_USER_IDS = [
+  "usr_admin", "usr_arash", "usr_evelyn", "usr_yusuf", "usr_laila",
+  "usr_zahra", "usr_samir", "usr_nadia", "usr_reza",
+] as const;
+
 const iso = (d: Date) => d.toISOString();
 const at = (base: Date, dayOffset: number, hour: number, minute = 0) => {
   const d = new Date(base);
@@ -52,7 +58,7 @@ export function seedHms(db: DatabaseSync) {
   db.exec("BEGIN");
   try {
     /* --------------------------------------------------------------- users */
-    const pw = bcrypt.hashSync("mamonaminyar", 10);
+    const pw = bcrypt.hashSync(DEMO_INITIAL_PASSWORD, 10);
     const users = [
       { id: "usr_admin", name: "Dr. Mamon Aminyar", email: "doctor@aybek.hospital", role: "admin", dept: "Administration", title: "Medical Director · General Surgeon", color: "#0ea5a4" },
       { id: "usr_arash", name: "Dr. Arash Shirazi", email: "arash@aybek.hospital", role: "doctor", dept: "OPD", title: "Specialist, Internal Medicine", color: "#6366f1" },
