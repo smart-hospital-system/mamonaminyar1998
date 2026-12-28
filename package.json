@@ -27,7 +27,8 @@
     "typecheck": "tsc --noEmit",
     "test:next": "node --import tsx --import ./tests/next/test-env.mjs --test tests/next/*.test.ts",
     "release:disc": "node scripts/build-disc.mjs",
-    "release:iso": "node scripts/build-disc.mjs && node scripts/make-iso.mjs"
+    "release:iso": "node scripts/build-disc.mjs && node scripts/make-iso.mjs",
+    "hms:bootstrap-admin": "node --import tsx scripts/bootstrap-hms-admin.mjs"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",
