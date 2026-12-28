@@ -6,6 +6,33 @@ import { hAll, hGet, hRun, hUid, hmsReady } from "./db";
 
 export type HmsRole = "admin" | "doctor" | "pharmacist" | "lab" | "radiology" | "nurse" | "reception";
 
+/**
+ * Server-side API resource policy, aligned with the workspace navigation and
+ * the server-rendered page role guards. The patient register/chart deliberately
+ * remains available to authenticated staff as it is in the current workspace.
+ *
+ * Write operations may be narrower and must keep their own explicit guards.
+ */
+export const HMS_API_RESOURCE_ROLES = {
+  appointments: ["admin", "doctor", "nurse", "reception"],
+  encounters: ["admin", "doctor", "nurse", "reception"],
+  prescriptions: ["admin", "doctor", "pharmacist", "nurse"],
+  lab: ["admin", "lab", "doctor"],
+  imaging: ["admin", "radiology", "doctor"],
+  beds: ["admin", "nurse", "doctor"],
+  surgery: ["admin", "doctor", "nurse"],
+  invoices: ["admin", "reception", "nurse"],
+  medicines: ["admin", "pharmacist", "nurse"],
+  settings: ["admin"],
+  license: ["admin"],
+} as const satisfies Record<string, readonly HmsRole[]>;
+
+export type HmsApiResource = keyof typeof HMS_API_RESOURCE_ROLES;
+
+export function canAccessHmsApiResource(role: HmsRole, resource: HmsApiResource): boolean {
+  return HMS_API_RESOURCE_ROLES[resource].includes(role as never);
+}
+
 export type HmsUser = {
   id: string;
   name: string;
