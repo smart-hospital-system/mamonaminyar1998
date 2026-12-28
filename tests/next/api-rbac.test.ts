@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canViewHmsPatientChartSection, HMS_PATIENT_CHART_ROLES } from "../../lib/hms/rbac";
+import { canViewHmsPatientChartSection, HMS_PATIENT_CHART_ROLES, canEditHmsPatientField, HMS_PATIENT_FIELD_WRITE_ROLES } from "../../lib/hms/rbac";
 import {
   HMS_API_RESOURCE_ROLES,
   canAccessHmsAiAction,
@@ -120,4 +120,28 @@ test("patient chart sections are restricted to the teams that need each data cla
   assert.equal(canViewHmsPatientChartSection("lab", "imaging"), false);
   assert.equal(canViewHmsPatientChartSection("radiology", "imaging"), true);
   assert.equal(canViewHmsPatientChartSection("radiology", "labs"), false);
+});
+
+test("patient field writes follow least-privilege role boundaries", () => {
+  assert.deepEqual(HMS_PATIENT_FIELD_WRITE_ROLES, {
+    name: ["admin", "doctor", "nurse", "reception"],
+    gender: ["admin", "doctor", "nurse", "reception"],
+    dob: ["admin", "doctor", "nurse", "reception"],
+    phone: ["admin", "doctor", "nurse", "reception"],
+    email: ["admin", "doctor", "nurse", "reception"],
+    address: ["admin", "doctor", "nurse", "reception"],
+    emergency_contact: ["admin", "doctor", "nurse", "reception"],
+    blood_group: ["admin", "doctor", "nurse"],
+    allergies: ["admin", "doctor", "nurse"],
+    chronic: ["admin", "doctor", "nurse"],
+    notes: ["admin", "doctor", "nurse"],
+    insurance: ["admin", "nurse", "reception"],
+  });
+  assert.equal(canEditHmsPatientField("reception", "phone"), true);
+  assert.equal(canEditHmsPatientField("reception", "allergies"), false);
+  assert.equal(canEditHmsPatientField("reception", "insurance"), true);
+  assert.equal(canEditHmsPatientField("pharmacist", "allergies"), false);
+  assert.equal(canEditHmsPatientField("lab", "blood_group"), false);
+  assert.equal(canEditHmsPatientField("doctor", "notes"), true);
+  assert.equal(canEditHmsPatientField("nurse", "chronic"), true);
 });
