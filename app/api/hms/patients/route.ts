@@ -26,6 +26,11 @@ export const POST = route(async (req) => {
   if (unsupported.length) {
     return json({ error: "Your role cannot set one or more supplied patient fields." }, 403);
   }
+  for (const field of supplied) {
+    if (typeof p[field] !== "string" || p[field].length > 4000) {
+      return json({ error: "Patient field values must be valid strings within the allowed length." }, 422);
+    }
+  }
   if (typeof p.name !== "string" || !p.name.trim()) return json({ error: "A patient name is required." }, 422);
   if (p.name.trim().length > 160) return json({ error: "Patient name is too long." }, 422);
   if (p.gender && !["Female", "Male", "Other", "Unknown"].includes(p.gender)) {
@@ -33,6 +38,9 @@ export const POST = route(async (req) => {
   }
   if (p.dob && !/^\\d{4}-\\d{2}-\\d{2}$/.test(p.dob)) {
     return json({ error: "Date of birth must use YYYY-MM-DD." }, 422);
+  }
+  if (p.blood_group && !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(p.blood_group)) {
+    return json({ error: "Invalid blood group value." }, 422);
   }
   const value = (field: HmsPatientEditableField) => {
     const raw = p[field]?.trim();
