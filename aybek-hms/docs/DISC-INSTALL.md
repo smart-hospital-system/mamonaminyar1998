@@ -1,64 +1,61 @@
-# Installing from the disc
+# نصب از روی دیسک — نصب امن تازه
 
-The disc carries the hospital **already built**. There is no `npm install`, no
-build step and no internet connection involved: only Node.js has to be present.
+دیسک نسخهٔ جدید برنامهٔ آمادهٔ شفاخانه و راه‌انداز نصب امن را در خود دارد. دیتابیس،
+حساب نمایشی مشترک، سوابق مصنوعی مریضان یا کلید لایسنس خصوصی داخل دیسک قرار داده
+نمی‌شود.
 
-1. If Node.js 20 or newer is not installed, run the installer kept in `TOOLS\`
-   (see `TOOLS\PUT-NODEJS-INSTALLER-HERE.txt`).
-2. Double-click **START-HERE.bat** in the root of the disc.
-3. It copies the hospital to `C:\AybekHMS`, keeps any patient records that are
-   already there, installs the demonstration hospital on a first install, and
-   puts an **Aybek Hospital** shortcut on the desktop.
-4. Start it from that shortcut, then open <http://localhost:3000> and sign in as
-   `doctor@aybek.hospital` / `mamonaminyar`. Change the password the same day.
+## نصب تازه
 
-## Where things are
+1. Node.js نسخهٔ 22.13 یا بالاتر را نصب کنید.
+2. دیسک را باز کرده و روی `START-HERE.bat` دوبار کلیک کنید.
+3. برنامه در `C:\AybekHMS` کپی می‌شود. فایل دیتابیس موجود در مقصد هنگام به‌روزرسانی
+   از کپی کنار گذاشته می‌شود.
+4. برای نصب تازه، `START-HOSPITAL.bat` از شما نام و ایمیل مدیر نخستین را می‌پرسد.
+5. یک حساب مدیر و رمز تصادفی یکتا ساخته می‌شود. رمز فقط یک‌بار نمایش داده می‌شود؛
+   آن را در محل امن نگهداری کنید و در فایل یا چت ذخیره نکنید.
+6. صفحهٔ ورود را در همین کمپیوتر باز کنید:
+   <http://127.0.0.1:3000/hms/login>
 
-| Path | What it is |
+نصب تازه هیچ حساب نمایشی مشترک و هیچ مریض نمونه‌ای ایجاد نمی‌کند.
+
+## به‌روزرسانی نصب موجود
+
+فایل‌های برنامه به‌روزرسانی می‌شوند؛ دیتابیس موجود کپی یا جایگزین نمی‌شود.
+اگر دیتابیس نسخهٔ قدیمی حساب‌های نمایشی عمومی را دارد، راه‌انداز فقط پس از واردکردن
+متن دقیق `DEACTIVATE-DEMO`، همان حساب‌های شناخته‌شده را غیرفعال و نشست‌های آن‌ها
+را باطل می‌کند. سوابق مریضان، نسخه‌ها، بل‌ها، موجودی و سایر حساب‌های کارمندان حذف
+نمی‌شوند. اگر مدیر واقعی موجود نباشد، ابزار یک مدیر تازه با رمز تصادفی می‌سازد.
+اگر ساختار دیتابیس قابل بررسی نباشد، کار متوقف می‌شود.
+
+## مسیرها
+
+| مسیر | توضیح |
 |---|---|
-| `C:\AybekHMS\server.js` | the application — started with `node server.js` |
-| `C:\AybekHMS\data\slotly.db` | **all** patients, prescriptions, stock and audit rows |
-| `C:\AybekHMS\START-HOSPITAL.bat` | the everyday start file |
-| `HOSPITAL\` on the disc | the same folder, before installation |
+| `C:\AybekHMS\server.js` | برنامهٔ آماده |
+| `C:\AybekHMS\data\slotly.db` | دیتابیس محلی شفاخانه |
+| `C:\AybekHMS\START-HOSPITAL.bat` | راه‌انداز روزانه |
+| `C:\AybekHMS\bootstrap-admin.mjs` | راه‌انداز مدیر اولیهٔ آفلاین |
 
-## Clinical catalogue and demonstration database
+## شبکه و دسترسی از کمپیوتر دیگر
 
-The current source includes **717 English/Dari condition entries across fourteen chapters**.
-The generated teaching export has 3 815 synthetic examples. The `PED` chapter contributes 120
-child-only examples (ages 2–17); the `OBG` chapter adds 113 female-only, age-bounded examples,
-including adolescent cases. Both chapters have no prefilled medicines. Neonatal and under-two age
-groups are outside the demo regimen engine. The previously built ISO predates both new chapters
-and must be regenerated from the current source before distributing this update.
+برنامه مستقیماً فقط روی `127.0.0.1` گوش می‌دهد. دسترسی مستقیم LAN عمداً غیرفعال
+است. برای اتصال امن سایر کمپیوترها باید reverse proxy جداگانه با HTTPS، گواهی معتبر،
+و قواعد فایروال محدودکننده طراحی و آزمایش شود. این بسته آن زیرساخت را ایجاد یا
+اعتبارسنجی نمی‌کند. تا آن زمان از اشتراک‌گذاری مستقیم پورت Next.js خودداری کنید.
 
-`data\demo-hospital.db` is a complete demonstration hospital, not an empty shell:
+## پشتیبان‌گیری
 
-- 3 086 medication examples from 515 conditions in the register (1 026 child, 1 030 adult and 1 030 older-adult), with 12 408 medicine lines
-- 729 no-medication examples are not inserted as empty prescriptions
-- 225 formulary references, 1 000 stock items
-- patients, staff, billing history and an audit trail to look at
+از ابزار snapshot سازگار SQLite استفاده کنید؛ هنگام کار سرور، فایل اصلی و WAL را
+به‌صورت جداگانه کپی نکنید. بکاپ‌ها باید رمزنگاری و در محل جدا از کمپیوتر سرور نگهداری
+شوند. تمرین بازیابی مستقل پیش از استفادهٔ عملیاتی الزامی است.
 
-To start with a **completely empty** hospital instead, delete
-`C:\AybekHMS\data\slotly.db` before the first start; the app recreates it empty.
+## محدودیت طبی
 
-## Backups
+این بسته به‌تنهایی مجوز استفادهٔ بالینی یا تولیدی نیست. اعتبارسنجی طبی، حقوقی،
+امنیتی، بازیابی، چاپگرها و تجهیزات تشخیصی باید جداگانه انجام شود.
 
-Copy `C:\AybekHMS\data\slotly.db` — that single file is the whole hospital.
-Do it on a schedule you can keep (end of clinic is enough for ten beds).
+## عیب‌یابی
 
-## Updating later
-
-Insert a newer disc and run `START-HERE.bat` again. It asks before touching
-anything, replaces the program files, and leaves `data\slotly.db` alone.
-
-## If something goes wrong
-
-- **"Node.js was not found"** — install it from `TOOLS\`, then run the file again.
-- **The browser shows nothing** — the start window must stay open; it is the server.
-- **Port 3000 is used by another program** — edit `START-HOSPITAL.bat` and change
-  `set PORT=3000` to `set PORT=3001`, then open <http://localhost:3001>.
-
-This disc is not a medical device: the knowledge base and the safety checks help a
-doctor, they do not replace one. ENT, ophthalmic, paediatric and obstetric/gynaecology
-chapters have not received external clinical approval; see `CLINICAL-REVIEW-STATUS-FA.md` for
-current status, `CLINICAL-REVIEW-FORM-FA.md` for a printable reviewer form, and
-`CLINICAL-REVIEW-TEMPLATE-FA.md` for the detailed review workflow.
+- «Node.js was not found»: Node.js 22.13+ را نصب کنید.
+- «Port 3000 is used»: پروسهٔ قبلی را بررسی کنید؛ بدون شناسایی آن پروسه برنامهٔ دوم را اجرا نکنید.
+- راه‌اندازی مدیر اولیه متوقف شد: دیتابیس را حذف یا reset نکنید. خطا را بررسی و از بکاپ تأییدشده برای بازیابی استفاده کنید.
