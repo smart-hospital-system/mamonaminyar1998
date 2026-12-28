@@ -41,7 +41,7 @@ test("persists a new random secret before returning it", () => {
     envSecret: "",
     storedSecret: null,
     createSecret: () => generated,
-    persistSecret: (value) => { persisted = value; },
+    persistSecret: (value) => { persisted = value; return value; },
   });
 
   assert.equal(persisted, generated);
