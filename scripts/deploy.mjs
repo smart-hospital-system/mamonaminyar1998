@@ -10,7 +10,7 @@
  *   1. check the Node version the app needs
  *   2. lay down the demo hospital if there is no database yet
  *   3. build only when the build is missing or older than the source
- *   4. start Next.js bound to 0.0.0.0 so a phone or tablet on the ward can reach it
+ *   4. start Next.js on loopback by default; LAN access requires an explicit host and a clean demo-account gate
  *
  * Nothing here is destructive: an existing database is never overwritten.
  */
