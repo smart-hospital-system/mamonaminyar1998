@@ -30,7 +30,6 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { DatabaseSync } from "node:sqlite";
 
 const root = process.cwd();
 const argv = process.argv.slice(2);
@@ -62,70 +61,14 @@ const standalone = path.join(root, ".next", "standalone");
 if (!fs.existsSync(path.join(standalone, "server.js"))) {
   die("No standalone build. Run `npm run build` first (next.config.ts sets output: \"standalone\").");
 }
-const demoDb = path.join(root, "data", "demo-hospital.db");
-if (!fs.existsSync(demoDb)) {
-  die("data/demo-hospital.db is missing. Run `npm run hms:demo-db` with the hospital stopped.");
+// Read catalogue metadata only. New discs never include a live/demo database.
+const hmsSource = fs.readFileSync(path.join(root, "lib", "hms", "db.ts"), "utf8");
+const schemaMatch = hmsSource.match(/const SCHEMA = `([\\s\\S]*?)`;\\s*let ready = false;/);
+if (!schemaMatch || !schemaMatch[1].includes("CREATE TABLE IF NOT EXISTS hms_users")) {
+  die("Could not extract the current HMS schema for the secure offline first-run helper.");
 }
-
-/* ---- Read the generated catalogue manifest and verify the shipped DB has
-        exactly that many medication examples (conditions without routine
-        medicines deliberately do not become empty prescription rows). ---- */
-let catalogueStats;
-try {
-  const generated = JSON.parse(fs.readFileSync(path.join(root, "data", "disease-regimens.json"), "utf8"));
-  catalogueStats = {
-    conditions: Number(generated.totals?.diseases ?? 0),
-    medicatedConditions: Number(generated.totals?.medicatedConditions ?? 0),
-    chapters: Number(generated.totals?.chapters ?? 0),
-    prescriptions: Number(generated.totals?.prescriptionExamples ?? 0),
-    formulary: Number(generated.totals?.formularyMedicines ?? 0),
-  };
-  if (!catalogueStats.conditions || !catalogueStats.medicatedConditions || !catalogueStats.prescriptions || !catalogueStats.formulary) {
-    die("Generated catalogue totals are missing. Run `npm run hms:regimens` first.");
-  }
-} catch (e) {
-  die(`Could not read data/disease-regimens.json: ${e.message}`);
-}
-let demoStats = {
-  ...catalogueStats,
-  prescriptionConditions: 0,
-  patients: 0,
-  medicines: 0,
-  prescriptions: 0,
-};
-try {
-  const db = new DatabaseSync(demoDb, { readOnly: true });
-  const one = (sql) => Number(db.prepare(sql).get()?.c ?? 0);
-  demoStats = {
-    ...demoStats,
-    prescriptionConditions: one("SELECT COUNT(DISTINCT diagnosis) AS c FROM hms_prescriptions WHERE rx_no LIKE 'RX-C-%'"),
-    prescriptions: one("SELECT COUNT(*) AS c FROM hms_prescriptions WHERE rx_no LIKE 'RX-C-%'"),
-    patients: one("SELECT COUNT(*) AS c FROM hms_patients"),
-    medicines: one("SELECT COUNT(*) AS c FROM hms_medicines"),
-  };
-  db.close();
-} catch (e) {
-  die(`Could not read data/demo-hospital.db: ${e.message}`);
-}
-if (demoStats.prescriptions !== catalogueStats.prescriptions) {
-  die(
-    `The demo database has ${demoStats.prescriptions} catalogue prescription rows; ` +
-      `the generated data expects ${catalogueStats.prescriptions}. Run ` +
-      "`npm run hms:catalogue`, then `npm run hms:demo-db`, then build the disc again."
-  );
-}
-if (demoStats.prescriptionConditions !== catalogueStats.medicatedConditions) {
-  die(
-    `The demo database has ${demoStats.prescriptionConditions} distinct catalogue diagnoses; ` +
-      `the generated data expects ${catalogueStats.medicatedConditions}. Run ` +
-      "`npm run hms:catalogue`, then `npm run hms:demo-db`, then build the disc again."
-  );
-}
-if (demoStats.prescriptions < 1000) {
-  die("The demo database has fewer than 1000 catalogue prescriptions; check the clinical seeder.");
-}
-ok(`demo database: ${demoStats.conditions} conditions · ${demoStats.prescriptionConditions} conditions with medication examples · ${demoStats.prescriptions} prescription examples · ${demoStats.formulary} formulary medicines`);
-
+const hmsSchemaSql = schemaMatch[1];
+ok(`catalogue metadata: ${catalogueStats.conditions} conditions · ${catalogueStats.prescriptions} synthetic examples described in JSON; no records will be shipped`);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
