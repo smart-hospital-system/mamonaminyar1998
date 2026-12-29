@@ -1,7 +1,7 @@
 # یادداشت تحویل — Aybek Ten-Bed Specialy Surgical Hospital
 
 > شفاخانه ده بستر جراحی ایبک · وضعیت کاری برای ادامه‌دهنده
-> آخرین ممیزی محلی: **۲۰۲۶‑۱۱‑۰۳**
+> آخرین ممیزی ثبت‌شده: **۲۰۲۶‑۱۱‑۰۳**
 > شاخهٔ فعال Arena: `arena/91ced722-mamonaminyar1998` · مبنا: `4b9cdd41` · **PR #10 ادغام شده**
 
 ---
@@ -169,7 +169,7 @@ npm run release:iso
 |---|---|
 | نام شفاخانه | Aybek Ten-Bed Specialy Surgical Hospital · شفاخانه ده بستر جراحی ایبک |
 | مالک | Dr. Mamon Aminyar |
-| ورود مدیر در دیتابیس دمو | `doctor@aybek.hospital` / `mamonaminyar` |
+| حساب‌های دمو | فقط در دیتابیس مصنوعی علامت‌خورده؛ از انتشار رمز عمومی خودداری شود |
 | نسخه | HMS v7 · Next.js 15.5.28 |
 | آدرس برنامه | `127.0.0.1:3000` · loopback فقط روی همین کمپیوتر |
 | دیتابیس کاری | `data/slotly.db` · دمو: `data/demo-hospital.db` |
