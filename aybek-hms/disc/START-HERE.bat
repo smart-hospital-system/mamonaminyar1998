@@ -1,11 +1,11 @@
 @echo off
 setlocal
-title Aybek Ten-Bed Specialy Surgical Hospital - install from disc
+title Aybek Hospital - SYNTHETIC DEMO ONLY
 cd /d "%~dp0"
 
 echo ==============================================================
 echo   Aybek Ten-Bed Specialy Surgical Hospital   -   version 7
-echo   Installing from this disc onto the local disk
+echo   SYNTHETIC DEMO ONLY - never enter real patient records
 echo ==============================================================
 echo.
 echo   Persian guide ....... RAHNAMA-FA.html  (open in a browser)
@@ -18,7 +18,7 @@ where node >nul 2>nul
 if errorlevel 1 goto nonode
 for /f "tokens=1 delims=v." %%a in ('node -v') do set MAJOR=%%a
 if not defined MAJOR goto nonode
-if %MAJOR% LSS 20 goto oldnode
+if %MAJOR% LSS 22 goto oldnode
 
 rem ---------------------------------------------------------------- target
 set "TARGET=C:\AybekHMS"
@@ -65,7 +65,7 @@ if exist "%TARGET%\data\slotly.db" (
     echo     Database found - keeping the existing patients.
 ) else (
     if exist "%TARGET%\data\demo-hospital.db" (
-        echo     Installing the demonstration hospital that ships on this disc.
+        echo     Installing the SYNTHETIC demo database. Do not enter real records.
         copy /Y "%TARGET%\data\demo-hospital.db" "%TARGET%\data\slotly.db" >nul
     ) else (
         powershell -NoProfile -ExecutionPolicy Bypass -File "%TARGET%\aybek-hms\scripts\install\03-seed.ps1" -NoPause
@@ -74,8 +74,8 @@ if exist "%TARGET%\data\slotly.db" (
 )
 
 echo.
-echo [5/5] Starting the server - keep this window open while you work.
-echo       The browser opens by itself as soon as the hospital is ready.
+echo [5/5] Starting the synthetic demo - keep this window open while you evaluate.
+echo       The browser opens by itself as soon as the demo is ready.
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%TARGET%\aybek-hms\scripts\install\04-start.ps1"
 goto done
@@ -85,7 +85,7 @@ rem ---------------------------------------------------------------- errors
 echo.
 echo [X] Node.js was not found on this computer.
 echo.
-echo     Install Node.js 20 LTS or newer, then double-click START-HERE.bat again.
+echo     Install Node.js 22.13 LTS or newer, then double-click START-HERE.bat again.
 echo     Online .... https://nodejs.org/en/download
 echo     Offline ... put the installer in TOOLS\ and read
 echo                 TOOLS\PUT-NODEJS-INSTALLER-HERE.txt
@@ -96,7 +96,7 @@ exit /b 1
 
 :oldnode
 echo.
-echo [X] This computer has an old Node.js. Version 20 or newer is required.
+echo [X] This computer has an old Node.js. Version 22.13 or newer is required.
 echo     Remove the old one, install the new one, run this file again.
 pause
 exit /b 1
