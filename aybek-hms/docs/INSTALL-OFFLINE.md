@@ -1,6 +1,8 @@
 # Installing on a computer with no internet
 
-The offline version is **not** a reduced version. Same screens, same ten
+> **Safety:** The prebuilt offline database and physical-disc wizard are synthetic DEMO material only. Never enter real patient information in them. A real offline hospital must start from a clean source package, use a NEW dedicated database path, provision its first administrator with `npm run hms:provision`, and then transfer only reviewed source/dependency artifacts. Never copy a database, credentials, uploads or patient records onto a USB package.
+
+This document describes a **synthetic demo** package, not a production hospital deployment. Same screens, same ten
 prescription designs, same assistant, same monitor. The only difference is that
 the packages and the Node.js installer are already on your USB stick.
 
@@ -16,7 +18,7 @@ cd E:\Mamonaminyar-HMS-Print-Design-v4
 
 `F:\` is your USB stick. The script copies:
 
-* the application (source, build, database, guides),
+* the application source, build and guides. The included database is an explicitly marked synthetic demo only;
 * the npm package cache (`npm-cache\`) — every package the installer needs,
 * the Node.js installer, if `node-v*-x64.msi` is in your Downloads folder.
 
@@ -53,6 +55,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 The second command sets `npm_config_offline=true`, so npm never tries to reach
 the network. Expect 2–4 minutes of disk activity.
 
+For production/offline hospital operation, prepare and verify a NEW private data directory separately. Use the root production provisioning flow; do not copy `data\\slotly.db` or run the demo seed script.
+
 If the cache is missing or incomplete you will see:
 
 ```
@@ -73,7 +77,7 @@ Do **not** run `03-seed.ps1` unless you want to start the demo from scratch:
 .\aybek-hms\scripts\install\04-start.ps1
 ```
 
-If you prefer a clean demonstration database on the new machine:
+If you prefer a fresh synthetic demo database on the new machine:
 
 ```powershell
 .\aybek-hms\scripts\install\03-seed.ps1 -Force
