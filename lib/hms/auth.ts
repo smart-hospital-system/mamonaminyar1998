@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSection, hAll, hGet, hRun, hUid, hmsReady } from "./db";
-import { DEMO_INITIAL_PASSWORD, DEMO_USER_IDS } from "./seed";
+import { DEMO_USER_IDS } from "./seed";
 
 export type HmsRole = "admin" | "doctor" | "pharmacist" | "lab" | "radiology" | "nurse" | "reception";
 
@@ -32,12 +32,12 @@ export function verifyPassword(password: string, hash: string) {
   }
 }
 
-export function isUnsafeDefaultDemoCredential(
-  user: Pick<HmsUser, "id"> & { password_hash: string },
-): boolean {
+export function isUnsafeDefaultDemoCredential(user: Pick<HmsUser, "id">): boolean {
+  // Seeded demo identities remain demo-only even after someone changes the
+  // published seed password. Changing a demo password does not promote an
+  // account into the production identity store.
   const isSeedAccount = (DEMO_USER_IDS as readonly string[]).includes(user.id);
-  if (!isSeedAccount || !verifyPassword(DEMO_INITIAL_PASSWORD, user.password_hash)) return false;
-  return getSection<Record<string, unknown>>("deployment").mode !== "demo";
+  return isSeedAccount && getSection<Record<string, unknown>>("deployment").mode !== "demo";
 }
 
 export async function hmsLogin(email: string, password: string, userAgent?: string) {
