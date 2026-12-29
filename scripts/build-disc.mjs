@@ -108,8 +108,8 @@ try {
   const userCount = one("SELECT COUNT(*) AS c FROM hms_users");
   const deploymentRow = db.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get();
   const deployment = deploymentRow ? JSON.parse(deploymentRow.value) : {};
-  if (deployment.mode === "production") {
-    die("Refusing to package a database already marked as production.");
+  if (deployment.mode !== "demo" || deployment.demo_seed_enabled !== true || deployment.seeded_by !== "explicit-demo-seed") {
+    die("Refusing to package an unmarked database. Regenerate the synthetic demo with npm run hms:demo-db in an isolated development environment.");
   }
   if (demoStats.patients !== 26 || nonSyntheticPatientEmails !== 0 || userCount !== 9 || activeSessions !== 0) {
     die("Refusing to package an unverified hospital database. The disc source must contain exactly the synthetic demo fixture (26 patients with example.af emails, 9 demo users and no active sessions).");
@@ -192,8 +192,8 @@ ok(`HOSPITAL/ ready (${mb(dirSize(hospital))})`);
 
 const startBat = `@echo off
 rem ==========================================================================
-rem  Aybek Ten-Bed Specialy Surgical Hospital - start the hospital
-rem  No internet, no npm, no build step. Just Node.js and this folder.
+rem  Aybek Hospital - synthetic demo launcher only
+rem  Never use this packaged database for real patient records.
 rem ==========================================================================
 setlocal
 cd /d "%~dp0"
@@ -207,6 +207,14 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+
+for /f "tokens=1,2 delims=v." %%a in ('node -v') do (
+  set "NODE_MAJOR=%%a"
+  set "NODE_MINOR=%%b"
+)
+if not defined NODE_MAJOR goto oldnode
+if %NODE_MAJOR% LSS 22 goto oldnode
+if %NODE_MAJOR% EQU 22 if %NODE_MINOR% LSS 13 goto oldnode
 
 if not exist "data" mkdir "data"
 if not exist "data\\slotly.db" (
@@ -230,8 +238,18 @@ set PORT=3000
 set HOSTNAME=127.0.0.1
 node server.js
 echo.
-echo   The hospital has stopped. Your records are in data\\slotly.db
+echo   The synthetic demo has stopped. No real patient records should be stored here.
 pause
+goto end
+
+:oldnode
+echo.
+echo   Node.js 22.13 or newer is required for this demo.
+echo   Install Node.js 22.13+ and start this file again.
+pause
+exit /b 1
+
+:end
 `;
 fs.writeFileSync(path.join(hospital, "START-HOSPITAL.bat"), startBat.replace(/\n/g, "\r\n"), "utf8");
 
