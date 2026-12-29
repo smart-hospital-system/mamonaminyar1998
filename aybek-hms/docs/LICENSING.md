@@ -99,9 +99,10 @@ the register note so the decision is auditable.
 ## 7. If the licence is lost
 
 The licence lives in the same database as the patients. If you restore a backup,
-the licence is restored with it. If the database is rebuilt from scratch
-(`03-seed.ps1 -Force`), the installation returns to a trial — re-activate with
-the serial from `SERIALS.txt` or the printed certificate.
+the licence is restored with it. If a synthetic demonstration database is rebuilt using the demo-only wizard, its
+licence returns to a trial. Never run demo seed/reset tools on production records.
+A production database must be backed up and recovered through the reviewed
+backup/restore process; do not rebuild or reset it to repair licensing.
 
 ---
 
