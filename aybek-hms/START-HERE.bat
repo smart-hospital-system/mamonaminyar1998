@@ -3,14 +3,14 @@ REM ===========================================================================
 REM  Aybek Ten-Bed Specialy Surgical Hospital - one-click installation
 REM  Runs scripts 01 -> 04 in the correct order and stops on the first error.
 REM ===========================================================================
-title Aybek Hospital - Installation
+title Aybek Hospital - SYNTHETIC DEMO ONLY
 color 0B
 cd /d "%~dp0.."
 
 echo.
 echo  ======================================================================
 echo   AYBEK TEN-BED SPECIALY SURGICAL HOSPITAL
-echo   Installation - steps 1 to 4
+echo   SYNTHETIC DEMO - steps 1 to 4 - NEVER FOR REAL PATIENT DATA
 echo  ======================================================================
 echo.
 
@@ -24,7 +24,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install\03-see
 if errorlevel 1 goto failed
 
 echo.
-echo  Installation finished. Starting the hospital...
+echo  Synthetic demonstration installed. Starting demo only...
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install\04-start.ps1"
 goto end
