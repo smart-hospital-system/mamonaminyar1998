@@ -11,7 +11,7 @@ const originalNodeEnv = process.env.NODE_ENV;
 let hmsReady: () => DatabaseSync;
 let resetHmsData: () => number;
 let saveSettings: (section: string, values: Record<string, unknown>) => unknown;
-let isUnsafeDefaultDemoCredential: (user: { id: string; password_hash: string }) => boolean;
+let isUnsafeDefaultDemoCredential: (user: { id: string }) => boolean;
 
 before(async () => {
   // All database operations are isolated from the tracked demo and user databases.
@@ -63,7 +63,7 @@ test("demo seeding requires an explicit opt-in and marks the database as demo-on
   const marker = db.prepare("SELECT value FROM hms_settings WHERE section='deployment'").get() as { value?: string } | undefined;
   assert.equal(JSON.parse(marker?.value ?? "{}").mode, "demo");
 
-  const demoAdmin = db.prepare("SELECT id, password_hash FROM hms_users WHERE id='usr_admin'").get() as { id: string; password_hash: string };
+  const demoAdmin = db.prepare("SELECT id FROM hms_users WHERE id='usr_admin'").get() as { id: string };
   assert.equal(isUnsafeDefaultDemoCredential(demoAdmin), false, "explicitly marked demo credentials remain available only in the demo database");
 });
 
@@ -77,6 +77,8 @@ test("published demo credentials and destructive reset are blocked on production
   db.prepare("UPDATE hms_settings SET value=?, updated_at=? WHERE section='deployment'")
     .run(JSON.stringify({ ...deployment, mode: "production" }), new Date().toISOString());
   assert.equal(isUnsafeDefaultDemoCredential(demoAdmin), true);
+  db.prepare("UPDATE hms_users SET password_hash='changed-after-seed' WHERE id=?").run(demoAdmin.id);
+  assert.equal(isUnsafeDefaultDemoCredential(demoAdmin), true, "changing a seeded demo password must not promote the demo identity");
   assert.throws(
     () => saveSettings("deployment", { mode: "demo" }),
     /cannot be changed through the settings API/i,
