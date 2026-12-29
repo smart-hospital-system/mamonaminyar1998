@@ -63,7 +63,7 @@ next; each is safe to re-run.
 | 09 | `install\09-activate.ps1` | Activation wizard: checks a serial offline and activates it; `-Generate` issues new serials | 1 min |
 | 10 | `install\10-doctor.ps1` | 14 diagnostics (Node, packages, database, identity, licence, port, permissions, disk, logs, templates, time zone) and `-Fix` for safe repairs | 1 min |
 
-**Fastest path on a new computer**
+**Fastest path for synthetic demo evaluation only**
 
 ```powershell
 # open PowerShell as Administrator, then
@@ -84,17 +84,20 @@ the right order and pauses if anything fails).
 
 Open <http://localhost:3000/hms/login>
 
-| Email | Person | Role | Sees |
-|-------|--------|------|------|
-| `doctor@aybek.hospital` | Dr. Mamon Aminyar | owner / administrator | everything, settings, licence |
-| `arash@aybek.hospital` | Dr. Arash Shirazi | physician | OPD, prescribing, results, patients |
-| `evelyn@aybek.hospital` | Dr. Evelyn Reed | physician | OPD, prescribing, results |
-| `yusuf@aybek.hospital` | Dr. Yusuf Karimi | surgeon | OPD, theatre, inpatients |
-| `pharmacy@aybek.hospital` | Zahra Ahmadi | pharmacist | pharmacy, dispensing, stock |
-| `lab@aybek.hospital` | Samir Hadi | laboratory | laboratory worklist |
-| `laila@aybek.hospital` | Dr. Laila Noor | radiology | imaging worklist |
-| `nurse@aybek.hospital` | Nadia Sultani | nurse | inpatients, ward, dispensing |
-| `reception@aybek.hospital` | Reza Amiri | reception | registration, billing |
+This table describes the synthetic demonstration roles only; individual email addresses and shared passwords are intentionally not published.
+
+| Demo role | Permission scope |
+|---|---|
+| Demo administrator | Settings and all synthetic demo modules |
+| Demo physician | OPD, prescriptions and synthetic patient results |
+| Demo surgeon | Theatre and synthetic inpatients |
+| Demo pharmacist | Synthetic pharmacy and dispensing |
+| Demo laboratory | Synthetic laboratory worklist |
+| Demo radiology | Synthetic imaging worklist |
+| Demo nurse | Synthetic inpatients and ward |
+| Demo reception | Synthetic registration and billing |
+
+
 
 **Demo-only credentials:** the sign-in page shows the demo-account panel only when the database is explicitly marked as a synthetic demo. Never use these accounts for real patient records.
 
