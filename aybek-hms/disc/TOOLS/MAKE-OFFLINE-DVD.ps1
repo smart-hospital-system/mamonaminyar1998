@@ -127,10 +127,12 @@ This disc already contains the program libraries, so the computer does NOT
 need the internet.
 
   1. If the folder INSTALL-NODEJS-FIRST contains a .msi file, install it first
-     (double-click, keep the default options). Skip this step if Node.js 20+
+     (double-click, keep the default options). Skip this step if Node.js 22.13+
      is already on the computer.
   2. Double-click START-HERE.bat in the main disc folder.
-  3. Sign in at http://localhost:3000 as doctor@aybek.hospital
+  3. Sign in at http://localhost:3000 using the demo-account panel (synthetic demo only)
+
+This is a synthetic demo disc. Never enter real patient records.
 
 Persian guide: RAHNAMA-FA.html
 Built: $(Get-Date -Format 'yyyy-MM-dd HH:mm')
