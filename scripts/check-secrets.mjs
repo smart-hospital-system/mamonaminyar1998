@@ -50,8 +50,6 @@ const RULES = [
  * values that live in the source by design (see the note in README).
  */
 const ALLOW = [
-  // The demo sign-in password is published in the README and on the disc by design.
-  /mamonaminyar/,
   // Placeholders in .env.example and docs.
   /^(?:your|change|example|placeholder|x{8,}|\.\.\.)/i,
   // Values that are clearly a variable reference or redacted.

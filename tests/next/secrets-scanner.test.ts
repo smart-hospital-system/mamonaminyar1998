@@ -40,3 +40,12 @@ test("short documented legacy compatibility text does not need a file-wide exemp
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+test("public demo identifier text does not exempt a longer credential value", () => {
+  const credentialValue = "mamonaminyar" + "A".repeat(32);
+  const fixture = 'const API_TOKEN = "' + credentialValue + '";\n';
+  const result = scanLicenseFixture(fixture);
+
+  assert.equal(result.status, 1, "a credential must not be skipped because it contains a public demo identifier");
+  assert.match(result.stderr, /Hard-coded secret value/);
+});
